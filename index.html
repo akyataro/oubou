@@ -1,23 +1,4292 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#161b23">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <title>横暴編集長</title>
-  <link href="https://fonts.googleapis.com/css2?family=Hina+Mincho&family=Kaisei+Decol:wght@700&family=Noto+Sans+JP:wght@700;900&family=Noto+Serif+JP:wght@700;900&family=Yuji+Syuku&family=Yusei+Magic&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>ハコオンナ v45</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700;900&family=Shippori+Mincho:wght@400;700;800&display=swap');
+:root{
+  --bg:#0a0705;--bg2:#110d0a;--surface:#1e1510;--surface2:#251a13;
+  --border:#3d2a1a;--border2:#5a3d28;
+  --text:#e8d5b7;--text2:#b89870;--text3:#7a6040;
+  --red:#c41e1e;--red2:#8b0000;--red3:#ff4444;
+  --gold:#c9a84c;--gold2:#8b6914;
+  --green:#2d5a27;--green2:#4a8a42;
+  --warn:#c47f00;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Serif JP',serif;min-height:100svh;font-size:1rem;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(139,0,0,.05),transparent 60%);pointer-events:none;z-index:0;}
+
+/* ── SCREENS ── */
+.screen{display:none;position:relative;z-index:1;}
+.screen.active{display:flex;flex-direction:column;min-height:100svh;}
+/* ゲーム画面だけ固定レイアウト（スクロールなし） */
+#s-game.active{min-height:unset;height:100svh;overflow:hidden;}
+
+/* ── STORY ── */
+#s-story.active{align-items:center;justify-content:center;}
+
+/* ── TITLE ── */
+#s-title{align-items:center;justify-content:center;text-align:center;padding:2rem;background:radial-gradient(ellipse at center,#1a0a0a,#0a0705 70%);}
+.t-deco{width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);margin:1rem auto;}
+.t-main{font-family:'Shippori Mincho',serif;font-size:clamp(3rem,10vw,5rem);font-weight:800;letter-spacing:.3em;text-shadow:0 0 40px rgba(196,30,30,.5);animation:flicker 4s infinite;}
+.t-kanji{font-size:5rem;color:var(--red2);opacity:.12;position:absolute;font-family:'Shippori Mincho',serif;font-weight:900;pointer-events:none;user-select:none;}
+@keyframes flicker{0%,95%,100%{opacity:1;}96%{opacity:.8;}97%{opacity:1;}98%{opacity:.6;}99%{opacity:1;}}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:.7rem 1.5rem;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:'Noto Serif JP',serif;font-size:.95rem;cursor:pointer;transition:all .2s;letter-spacing:.08em;position:relative;overflow:hidden;}
+.btn::before{content:'';position:absolute;inset:0;background:var(--red2);transform:translateX(-100%);transition:transform .3s;z-index:-1;}
+.btn:hover{border-color:var(--red);}
+.btn:hover::before{transform:translateX(0);}
+.btn-primary{background:var(--red2);border-color:var(--red);font-weight:700;font-size:1.05rem;padding:.9rem 2.5rem;}
+.btn-primary:hover{background:var(--red3);}
+.btn-sm{padding:.45rem .9rem;font-size:.85rem;}
+.btn-xs{padding:.3rem .7rem;font-size:.78rem;}
+.btn-red{border-color:var(--red);color:var(--red3);}
+.btn-gold{border-color:var(--gold);color:var(--gold);}
+.btn-green{border-color:var(--green2);color:var(--green2);}
+.btn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none;}
+.btn-full{width:100%;}
+
+/* ── LAYOUT ── */
+.wrap{max-width:860px;margin:0 auto;padding:1.2rem 1rem;width:100%;}
+.s-header{text-align:center;margin-bottom:1.5rem;padding-bottom:.8rem;border-bottom:1px solid var(--border);}
+.s-step{font-size:.78rem;color:var(--text3);letter-spacing:.2em;margin-bottom:.3rem;}
+.s-ttl{font-family:'Shippori Mincho',serif;font-size:1.3rem;letter-spacing:.2em;}
+.card{background:var(--surface);border:1px solid var(--border);padding:1.1rem;margin-bottom:.8rem;}
+.card-ttl{font-size:.78rem;color:var(--text3);letter-spacing:.2em;margin-bottom:.7rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+.col{display:flex;flex-direction:column;gap:.5rem;}
+.mt{margin-top:.8rem;}.mt-sm{margin-top:.4rem;}
+.c-red{color:var(--red3);}.c-gold{color:var(--gold);}.c-green{color:var(--green2);}.c-muted{color:var(--text3);}
+.fs-sm{font-size:.88rem;}.fs-xs{font-size:.78rem;}
+
+/* ── PLAYER SETUP ── */
+.p-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem;background:var(--bg2);border:1px solid var(--border);margin-bottom:.4rem;}
+.p-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;}
+.p-inp{background:transparent;border:none;border-bottom:1px solid var(--border2);color:var(--text);font-family:'Noto Serif JP',serif;font-size:.9rem;padding:.15rem 0;width:100px;outline:none;}
+.p-inp:focus{border-bottom-color:var(--gold);}
+.p-sel{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Noto Serif JP',serif;font-size:.8rem;padding:.25rem .4rem;outline:none;flex:1;}
+
+/* ── MAP DISPLAY ── */
+.map-container{background:var(--bg2);border:1px solid var(--border);padding:.8rem;overflow:auto;}
+.floor-section{margin-bottom:1rem;}
+.floor-label{font-size:.78rem;color:var(--text3);letter-spacing:.2em;margin-bottom:.4rem;padding:.2rem .5rem;border-left:2px solid var(--red2);}
+.floor-tiles{display:flex;flex-wrap:wrap;gap:8px;}
+
+/* ── TILE ── */
+.tile{position:relative;background:var(--surface2);border:1px solid var(--border2);transition:border-color .2s;cursor:default;}
+.tile-w{width:110px;}.tile-h{height:110px;}
+.tile.interactive:hover{border-color:var(--gold2);}
+.tile.sealed-tile{border-color:var(--red2) !important;}
+/* single room */
+.room-single{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;position:relative;}
+/* connected rooms - top 30% / bottom 70% */
+.room-top{height:30%;border-bottom:2px dashed var(--border2);display:flex;align-items:center;justify-content:center;padding:2px;position:relative;}
+.room-bottom{height:70%;display:flex;align-items:center;justify-content:center;padding:2px;position:relative;}
+.tile-conn-lr{display:flex;flex-direction:row;width:100%;height:100%;}
+.tile-conn-tb{display:flex;flex-direction:column;width:100%;height:100%;}
+.room-left{width:40%;border-right:2px dashed var(--border2);display:flex;align-items:center;justify-content:center;padding:2px;position:relative;}
+.room-right{width:60%;display:flex;align-items:center;justify-content:center;padding:2px;position:relative;}
+.room-name{font-size:.6rem;font-weight:700;color:var(--text);text-align:center;line-height:1.2;}
+/* doors */
+.door-mark{position:absolute;background:var(--gold);z-index:2;}
+.door-top{top:0;left:50%;transform:translateX(-50%);width:20px;height:4px;}
+.door-bottom{bottom:0;left:50%;transform:translateX(-50%);width:20px;height:4px;}
+.door-left{left:0;top:50%;transform:translateY(-50%);width:4px;height:20px;}
+.door-right{right:0;top:50%;transform:translateY(-50%);width:4px;height:20px;}
+.door-sealed{background:var(--red3) !important;}
+/* stair marker */
+.stair-mark{font-size:.5rem;color:var(--gold2);position:absolute;bottom:2px;right:2px;}
+/* onmark */
+.onmark{position:absolute;top:1px;left:2px;font-size:.5rem;color:var(--red);}
+/* player tokens */
+.tokens{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px;justify-content:center;}
+.tok{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.3);flex-shrink:0;}
+
+/* ── GAME HEADER ── */
+.g-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:.5rem .9rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:.4rem;flex-wrap:wrap;}
+.g-ttl{font-family:'Shippori Mincho',serif;font-size:1.1rem;color:var(--red);letter-spacing:.2em;}
+.badges{display:flex;gap:.3rem;flex-wrap:wrap;}
+.badge{padding:.12rem .45rem;font-size:.75rem;border:1px solid currentColor;letter-spacing:.08em;}
+.badge-red{color:var(--red3);border-color:var(--red2);}
+.badge-gold{color:var(--gold);border-color:var(--gold2);}
+.badge-green{color:var(--green2);border-color:var(--green);}
+
+/* ── GAME MAP ── */
+.g-map{background:var(--bg2);border-bottom:1px solid var(--border);padding:.5rem .7rem;overflow-y:auto;max-height:42vh;flex-shrink:0;}
+
+/* ── ACTION PANEL ── */
+.a-panel{flex:1;overflow-y:auto;padding:.7rem;display:flex;flex-direction:column;gap:.7rem;}
+.turn-ind{text-align:center;padding:.65rem;background:var(--surface);border:1px solid var(--border);}
+.turn-name{font-family:'Shippori Mincho',serif;font-size:1.25rem;font-weight:700;}
+.turn-type{font-size:.78rem;color:var(--text3);letter-spacing:.12em;margin-top:.2rem;}
+.a-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;}
+.a-btn{padding:.75rem .4rem;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Noto Serif JP',serif;font-size:.9rem;cursor:pointer;transition:all .2s;text-align:center;}
+.a-btn:hover{border-color:var(--gold2);background:var(--surface2);}
+.a-btn:disabled{opacity:.3;cursor:not-allowed;}
+.a-btn.red{border-color:var(--red2);color:var(--red3);}
+.a-btn.red:hover{background:var(--red2);color:var(--text);}
+.a-btn.full{grid-column:span 2;}
+
+/* ── STATUS ── */
+.ps-item.active-turn{border:2px solid var(--gold)!important;background:rgba(212,175,55,.12)!important;box-shadow:0 0 8px rgba(212,175,55,.3);}
+.ps-item.cursed-active{border:3px solid var(--red3)!important;background:rgba(196,30,30,.12)!important;box-shadow:0 0 10px rgba(196,30,30,.4)!important;}
+.ps-item{display:flex;align-items:center;gap:.45rem;padding:.45rem .6rem;background:var(--surface);border:1px solid var(--border);font-size:.88rem;margin-bottom:.3rem;}
+.ps-item.dead{opacity:.5;border-left:3px solid var(--red2);}
+.ps-item.hakobi{border-left:3px solid var(--red);opacity:.75;}
+.ps-item.cursed{border-left:3px solid var(--warn);}
+.ps-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.ps-loc{color:var(--text3);font-size:.76rem;}
+.ps-items{color:var(--gold2);font-size:.76rem;margin-left:auto;text-align:right;max-width:120px;}
+
+/* ── INFO GRID ── */
+.i-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;}
+.i-card{background:var(--surface);border:1px solid var(--border);padding:.45rem .65rem;}
+.i-label{font-size:.72rem;color:var(--text3);letter-spacing:.12em;margin-bottom:.15rem;}
+.i-val{font-size:.88rem;font-weight:700;}
+
+/* ── SPOT LIST ── */
+.spot-list{display:flex;flex-direction:column;gap:.35rem;}
+.spot-item{padding:.55rem .75rem;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.4rem;font-size:.88rem;cursor:pointer;transition:border-color .2s;}
+.spot-item:hover{border-color:var(--border2);}
+.spot-item.has{border-left:3px solid var(--warn);}
+.spot-name{flex:1;color:var(--text);}
+.spot-st{font-size:.74rem;color:var(--text3);}
+
+/* ── LOG ── */
+.log-area{background:var(--bg);border:1px solid var(--border);padding:.65rem;max-height:160px;overflow-y:auto;font-size:.88rem;line-height:1.85;}
+.le{color:var(--text3);border-bottom:1px solid rgba(255,255,255,.03);padding:.08rem 0;}
+.le.imp{color:var(--text2);}
+.le.danger{color:var(--red3);}
+.le.ok{color:var(--green2);}
+.le.hako{color:var(--red);font-style:italic;}
+.le.priv{color:var(--gold2);font-style:italic;}
+
+/* ── MODAL ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:none;align-items:center;justify-content:center;padding:.8rem;opacity:0;transition:opacity .18s ease;}
+.modal-ov.active{display:flex;}
+.modal-ov.visible{opacity:1;}
+.modal{background:var(--bg2);border:1px solid var(--border2);padding:1.3rem;width:100%;max-width:500px;max-height:86vh;overflow-y:auto;position:relative;transform:translateY(6px);transition:transform .18s ease;}
+.modal.gm{background:linear-gradient(135deg,#1a0505,#0a0705);border-color:var(--red2);}
+.modal-ttl{font-family:'Shippori Mincho',serif;font-size:1.15rem;margin-bottom:.9rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);color:var(--text);}
+.modal-close{position:absolute;top:.8rem;right:.8rem;background:none;border:none;color:var(--text3);cursor:pointer;font-size:1.2rem;}
+.gm-badge{display:inline-block;padding:.15rem .5rem;background:var(--red2);color:var(--text);font-size:.72rem;letter-spacing:.12em;margin-bottom:.5rem;}
+
+/* ── HAKOBI SCREEN ── */
+.hakobi-screen{background:linear-gradient(135deg,#1a0505,#0a0705);border:1px solid var(--red2);padding:1.2rem;margin-bottom:.8rem;}
+.hakobi-ttl{font-family:'Shippori Mincho',serif;font-size:1rem;color:var(--red3);letter-spacing:.15em;margin-bottom:.7rem;}
+.hakobi-info{background:rgba(0,0,0,.4);border:1px solid var(--red2);padding:.8rem;margin-bottom:.7rem;font-size:.85rem;line-height:1.9;}
+
+/* ── THINKING ── */
+.thinking-ov{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;}
+.thinking-ov.active{display:flex;}
+.thinking-txt{font-family:'Shippori Mincho',serif;font-size:1.2rem;color:var(--red);letter-spacing:.2em;animation:flicker 3s infinite;}
+.thinking-flv{font-size:.88rem;color:var(--text3);letter-spacing:.12em;text-align:center;max-width:280px;line-height:2;}
+.tdots{display:flex;gap:.45rem;}
+.td{width:6px;height:6px;background:var(--red);border-radius:50%;animation:dp 1.5s infinite;}
+.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,100%{opacity:.2;transform:scale(.8);}50%{opacity:1;transform:scale(1);}}
+
+/* ── VICTORY ── */
+#s-victory{align-items:center;justify-content:center;text-align:center;padding:2rem;}
+.vic-ttl{font-family:'Shippori Mincho',serif;font-size:2.5rem;margin-bottom:1rem;letter-spacing:.2em;}
+.vic-v{color:var(--gold);}.vic-h{color:var(--red);}
+
+/* ── NUM INPUT ── */
+.num-inp{background:var(--surface);border:1px solid var(--border2);color:var(--text);font-family:'Noto Serif JP',serif;font-size:1.1rem;padding:.35rem .5rem;width:60px;text-align:center;outline:none;}
+.num-inp:focus{border-color:var(--gold);}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
 </head>
 <body>
-  <div id="app"></div>
-  <div id="chat"></div>
-  <div id="modal"></div>
-  <div id="toastbox"></div>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+<div id="darkness-overlay" style="display:none;position:fixed;inset:0;background:#000;z-index:99;opacity:0;transition:opacity .3s ease;pointer-events:none"></div>
+
+<!-- TITLE -->
+<div id="s-title" class="screen active">
+  <div style="position:relative;z-index:1;text-align:center">
+    <div class="t-deco"></div>
+    <div class="t-main">ハコオンナ</div>
+    <div style="font-size:.8rem;color:var(--text3);letter-spacing:.3em;margin:.4rem 0 1.5rem">— GM & 箱女システム —</div>
+    <div class="t-deco"></div>
+    <div style="margin-top:2rem;display:flex;flex-direction:column;gap:.8rem;align-items:center">
+      <div id="resume-area" style="display:none;flex-direction:column;gap:.4rem;align-items:center;width:100%;margin-bottom:.5rem">
+        <button class="btn btn-gold" style="font-weight:700;padding:.85rem 2rem;background:rgba(201,168,76,.14)" onclick="resumeSavedGame()">中断データから再開する</button>
+        <div id="resume-meta" class="fs-xs c-gold"></div>
+        <button class="btn btn-xs c-muted" style="border-color:var(--border)" onclick="clearSavedGameWithConfirm()">中断データを削除</button>
+      </div>
+      <button class="btn btn-primary" onclick="goSetup()">ゲームを始める</button>
+      <button class="btn" style="border-color:var(--red2);color:var(--red3);letter-spacing:.1em" onclick="startStory()">初めてこの洋館を訪れる</button>
+      <div class="fs-xs c-muted" style="margin-top:.5rem;letter-spacing:.15em">訪問者2〜4人 ／ 箱女はCPUが担当</div>
+    </div>
+  </div>
+</div>
+
+<!-- STORY -->
+<div id="s-story" class="screen" style="background:#080305;cursor:pointer">
+  <div style="max-width:520px;width:100%;padding:2.5rem 1.8rem;position:relative;pointer-events:none">
+    <div id="story-text" style="font-family:'Shippori Mincho',serif;font-size:1rem;line-height:2.4;color:var(--text1);letter-spacing:.08em;white-space:pre-wrap;opacity:0;transition:opacity 2s ease"></div>
+    <div style="margin-top:2.5rem;text-align:center">
+      <div id="story-hint" style="font-size:.72rem;color:var(--text3);letter-spacing:.2em;opacity:0;transition:opacity .6s ease">タッチして次へ</div>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP STEP1: PLAYERS -->
+<div id="s-setup1" class="screen">
+  <div class="wrap">
+    <div class="s-header"><div class="s-step">STEP 1 / 3</div><div class="s-ttl">訪問者の設定</div></div>
+    <div class="card">
+      <div class="card-ttl">訪問者人数</div>
+      <div class="row"><button class="btn btn-sm" onclick="setPC(2)">2人</button><button class="btn btn-sm" onclick="setPC(3)">3人</button><button class="btn btn-sm" onclick="setPC(4)">4人</button></div>
+      <div id="player-list" class="mt"></div>
+    </div>
+    <div class="card">
+      <div class="card-ttl">難易度（箱女の強さ）</div>
+      <div class="row">
+        <button class="btn btn-sm" id="d0" onclick="setDiff(0)">簡単</button>
+        <button class="btn btn-sm" id="d1" onclick="setDiff(1)">普通</button>
+        <button class="btn btn-sm" id="d2" onclick="setDiff(2)">難しい</button>
+        <button class="btn btn-sm" id="d3" onclick="setDiff(3)">箱女の時間</button>
+        <button class="btn btn-sm" id="d4" onclick="setDiff(4)">全知</button>
+      </div>
+      <div id="diff-warning" style="display:none;margin-top:.6rem;color:var(--red3);font-size:.8rem">⚠️ このモードはほぼ脱出不可能です</div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:.8rem">
+      <button class="btn" onclick="showS('s-title')">戻る</button>
+      <button class="btn btn-primary" onclick="goMapSetup()">次へ</button>
+    </div>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--border1);padding-top:.8rem">
+      <label style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--text3);cursor:pointer">
+        <input type="checkbox" id="debug-toggle" onchange="toggleDebugMode(this.checked)" style="width:1rem;height:1rem;accent-color:var(--red3)">
+        デバッグモード（箱女の行動・位置を常時表示／1ターンに何度でも行動可）
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP STEP2: MAP -->
+<div id="s-setup2" class="screen">
+  <div class="wrap">
+    <div class="s-header"><div class="s-step">STEP 2 / 3</div><div class="s-ttl">館のマップ確認</div></div>
+    <div class="card">
+      <div class="card-ttl">マップ（ランダム生成）</div>
+      <div class="fs-xs c-muted" style="margin-bottom:.6rem">実物のタイルをこの配置に合わせて並べてください。部屋名とドアの向きを確認できます。</div>
+      <div id="map-preview" class="map-container"></div>
+      <div class="row mt">
+        <button class="btn btn-sm" id="regen-btn" onclick="regenMap()">再生成（残り<span id="regen-count">1</span>回）</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:.8rem">
+      <button class="btn" onclick="showS('s-setup1')">戻る</button>
+      <button class="btn btn-primary" onclick="goStep3()">次へ</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP STEP3 -->
+<div id="s-setup3" class="screen">
+  <div class="wrap">
+    <div class="s-header"><div class="s-step">STEP 3 / 3</div><div class="s-ttl">初期設定</div></div>
+    <div class="card">
+      <div class="card-ttl">GM自動設定（弱点・金庫番号・チップ配置）</div>
+      <div class="fs-xs c-muted" style="margin-bottom:.6rem">箱女には非公開の情報を自動で設定します</div>
+      <button class="btn btn-primary" onclick="gmSetup()">GMが自動設定する</button>
+      <div id="gm-result" class="mt"></div>
+    </div>
+    <div class="card">
+      <div class="card-ttl">箱女の初期配置決定</div>
+      <div class="fs-xs c-muted" style="margin-bottom:.6rem">箱女CPUが亡骸の場所と初期潜伏先を戦略的に決定します</div>
+      <button class="btn btn-primary" id="hako-setup-btn" onclick="hakoonnaSetup()" disabled>箱女が初期配置を決定する</button>
+      <div id="hako-result" class="mt"></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:.8rem">
+      <button class="btn" onclick="showS('s-setup2')">戻る</button>
+      <button class="btn btn-primary" id="start-btn" onclick="startGame()" disabled>ゲーム開始</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="s-game" class="screen">
+  <div class="g-header">
+    <div class="g-ttl">ハコオンナ</div>
+    <div class="badges">
+      <span id="b-notes" class="badge badge-red">手記 0/10</span>
+      <span id="b-htime" class="badge badge-gold">箱女の時間 0回</span>
+      <span id="b-chikara-hand" class="badge badge-gold">チカラ（手札：0枚）</span>
+      <span id="b-chikara-set" class="badge badge-gold">チカラ（セット中：0枚）</span>
+      <span id="b-hakoitem" class="badge badge-red" style="display:none">箱女: 所持あり</span>
+    </div>
+    <div class="row" style="gap:.35rem">
+      <button class="btn btn-sm btn-gold" id="map-toggle-btn" onclick="toggleGameMap()">マップ非表示</button>
+      <button class="btn btn-sm btn-red" onclick="openSettings()">設定</button>
+    </div>
+  </div>
+  <div id="g-map" class="g-map" style="display:none"></div>
+  <div class="a-panel">
+    <div id="turn-ind" class="turn-ind">
+      <div id="turn-name" class="turn-name"></div>
+      <div id="turn-type" class="turn-type"></div>
+    </div>
+    <div class="card" style="padding:.65rem">
+      <div class="card-ttl">訪問者の状況</div>
+      <div id="p-status" style="display:grid;grid-template-columns:1fr 1fr;gap:.3rem"></div>
+    </div>
+    <div class="i-grid">
+      <div class="i-card"><div class="i-label">公開手記数</div><div id="i-notes" class="i-val">0/10</div></div>
+      <div class="i-card"><div class="i-label">封鎖中の扉</div><div id="i-sealed" class="i-val">なし</div></div>
+    </div>
+    <div id="action-area"></div>
+    <div id="debug-panel" style="display:none;background:rgba(0,0,0,.85);border:1px solid var(--red3);border-radius:6px;padding:.65rem;margin-top:.4rem;font-size:.78rem;line-height:1.8">
+      <div style="color:var(--red3);font-weight:700;letter-spacing:.1em;margin-bottom:.4rem">🔍 デバッグ情報</div>
+      <div id="dbg-pos"></div>
+      <div id="dbg-chikara" style="margin-top:.4rem"></div>
+      <div id="dbg-log" style="margin-top:.4rem;border-top:1px solid var(--border1);padding-top:.4rem;max-height:120px;overflow-y:auto"></div>
+    </div>
+    <div class="card" style="padding:.65rem">
+      <div class="card-ttl">ゲームログ</div>
+      <div id="game-log" class="log-area"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY -->
+<div id="s-victory" class="screen">
+  <div style="position:relative;z-index:1;max-width:480px;width:100%">
+    <div id="vic-ttl" class="vic-ttl"></div>
+    <div id="vic-msg" class="fs-sm c-muted" style="margin-bottom:2rem;line-height:2"></div>
+    <button class="btn btn-primary" onclick="location.reload()">最初からやり直す</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-ov" class="modal-ov" onclick="closeModalOut(event)">
+  <div id="modal-box" class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-ttl" class="modal-ttl"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- THINKING -->
+<div id="thinking-ov" class="thinking-ov">
+  <div class="thinking-txt">箱女が動いています…</div>
+  <div id="thinking-flv" class="thinking-flv"></div>
+  <div class="tdots"><div class="td"></div><div class="td"></div><div class="td"></div></div>
+</div>
+
+<script>
+// ============================================================
+// BGM MODULE
+// ============================================================
+const BGM = (() => {
+  const TRACKS = {
+    title:   'https://github.com/akyataro/hakoonna/raw/refs/heads/main/%E6%82%AA%E3%81%84%E3%81%AE%E3%81%AF%E3%81%82%E3%81%AA%E3%81%9F_%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB.mp3',
+    visitor: 'https://github.com/akyataro/hakoonna/raw/refs/heads/main/%E9%83%BD%E5%B8%82%E4%BC%9D%E8%AA%AC_%E8%A8%AA%E5%95%8F%E8%80%85%E3%81%AE%E6%89%8B%E7%95%AA.mp3',
+    hakoonna:'https://github.com/akyataro/hakoonna/raw/refs/heads/main/0158_%E4%BA%BA%E5%BD%A2%E3%81%AE%E8%AA%98%E3%81%84_%E7%AE%B1%E5%A5%B3%E3%81%AE%E6%89%8B%E7%95%AA.mp3',
+  };
+  // フェードループ対象トラック
+  const FADE_LOOP_TRACKS = new Set(['visitor']);
+  const FADE_LOOP_DURATION = 1000; // フェードアウト時間ms
+
+  let _current = null;
+  let _audio   = null;
+  let _volume  = 0.3;
+  let _fadeTimer = null;
+  let _loopFadeTimer = null; // フェードループ用
+  let _ducked = false;       // SE再生中のBGM一時停止状態
+
+  function _clearFade() {
+    if (_fadeTimer) { clearInterval(_fadeTimer); _fadeTimer = null; }
+  }
+  function _clearLoopFade() {
+    if (_loopFadeTimer) { clearInterval(_loopFadeTimer); _loopFadeTimer = null; }
+  }
+
+  function _fadeOut(duration, cb) {
+    _clearFade();
+    if (!_audio) { cb && cb(); return; }
+    const startVol = _audio.volume;
+    const steps = 20;
+    const interval = duration / steps;
+    const dec = startVol / steps;
+    _fadeTimer = setInterval(() => {
+      if (_audio) {
+        _audio.volume = Math.max(0, _audio.volume - dec);
+        if (_audio.volume <= 0) {
+          _clearFade();
+          _audio.pause();
+          _audio.currentTime = 0;
+          cb && cb();
+        }
+      } else {
+        _clearFade();
+        cb && cb();
+      }
+    }, interval);
+  }
+
+  // フェードループ：曲終わり1秒前からフェードアウト→最初から再生
+  function _setupFadeLoop(a) {
+    _clearLoopFade();
+    function checkLoop() {
+      if (!_audio || _audio !== a) return;
+      const remaining = a.duration - a.currentTime;
+      if (remaining <= FADE_LOOP_DURATION / 1000 + 0.05 && remaining > 0.01) {
+        // フェードアウト開始
+        const steps = 20;
+        const interval = (FADE_LOOP_DURATION / 1000 * 1000) / steps;
+        const startVol = a.volume;
+        const dec = startVol / steps;
+        _loopFadeTimer = setInterval(() => {
+          if (!_audio || _audio !== a) { _clearLoopFade(); return; }
+          a.volume = Math.max(0, a.volume - dec);
+          if (a.volume <= 0) {
+            _clearLoopFade();
+            a.currentTime = 0;
+            a.volume = _volume;
+          }
+        }, interval);
+        return;
+      }
+      requestAnimationFrame(checkLoop);
+    }
+    requestAnimationFrame(checkLoop);
+  }
+
+  function play(key) {
+    if (_current === key && _audio && !_audio.paused) return;
+    const src = TRACKS[key];
+    if (!src) return;
+    _clearFade();
+    _clearLoopFade();
+    if (_audio) { _audio.pause(); _audio = null; }
+    _current = key;
+    const a = new Audio(src);
+    if (FADE_LOOP_TRACKS.has(key)) {
+      // フェードループ：loopしない、ended時に再スタート
+      a.loop = false;
+      a.volume = _ducked ? 0 : _volume;
+      _audio = a;
+      a.addEventListener('ended', () => {
+        if (_audio !== a) return;
+        a.currentTime = 0;
+        a.volume = _ducked ? 0 : _volume;
+        a.play().catch(() => {});
+        _setupFadeLoop(a);
+      });
+      a.addEventListener('loadedmetadata', () => { _setupFadeLoop(a); });
+      a.play().catch(() => {});
+    } else {
+      a.loop = true;
+      a.volume = _ducked ? 0 : _volume;
+      _audio = a;
+      a.play().catch(() => {});
+    }
+  }
+
+  function switchTo(key, fadeOutMs, silenceMs) {
+    if (!_audio || _audio.paused) {
+      setTimeout(() => play(key), silenceMs);
+      return;
+    }
+    _fadeOut(fadeOutMs, () => {
+      _audio = null;
+      _current = null;
+      setTimeout(() => play(key), silenceMs);
+    });
+  }
+
+  function stop(fadeOutMs) {
+    if (fadeOutMs) {
+      _fadeOut(fadeOutMs, () => { _audio = null; _current = null; });
+    } else {
+      _clearFade();
+      _clearLoopFade();
+      if (_audio) { _audio.pause(); _audio = null; }
+      _current = null;
+    }
+  }
+
+  // SE再生中にBGMを一時停止（duck）、終了後に復帰
+  function duck(seDuration) {
+    if (!_audio || _audio.paused) return;
+    _ducked = true;
+    _audio.pause();
+    setTimeout(() => {
+      _ducked = false;
+      if (_audio) {
+        _audio.volume = _volume;
+        _audio.play().catch(() => {});
+        if (FADE_LOOP_TRACKS.has(_current)) _setupFadeLoop(_audio);
+      }
+    }, seDuration);
+  }
+
+  function setVolume(v) {
+    _volume = Math.max(0, Math.min(1, v));
+    if (_audio && !_ducked) _audio.volume = _volume;
+    localStorage.setItem('bgmVolume', _volume);
+  }
+
+  function getVolume() { return _volume; }
+
+  function loadVolume() {
+    const saved = localStorage.getItem('bgmVolume');
+    if (saved !== null) _volume = parseFloat(saved);
+  }
+
+  return { play, switchTo, stop, duck, setVolume, getVolume, loadVolume };
+})();
+
+// ページ読み込み時に音量設定を復元
+document.addEventListener('DOMContentLoaded', () => { BGM.loadVolume(); SE.loadVolume(); });
+
+// ============================================================
+// SE MODULE
+// ============================================================
+const SE = (() => {
+  const BASE = 'https://github.com/akyataro/hakoonna/raw/refs/heads/main/se/';
+  const TRACKS = {
+    // 箱女ターン環境音
+    hakoAmb: [
+      BASE + '%E3%81%8D%E3%81%97%E3%82%80%E5%BA%8A_%E7%AE%B1%E5%A5%B3%E3%82%BF%E3%83%BC%E3%83%B3.mp3',
+      BASE + '%E3%81%B5%E3%81%99%E3%81%BE%E3%83%BB%E9%96%8B%E3%81%91%E3%82%8B01.mp3',
+      BASE + '%E3%83%89%E3%82%A2%E3%83%BB%E3%81%8D%E3%81%97%E3%81%BF01.mp3',
+      BASE + '%E3%83%89%E3%82%A2%E3%83%BB%E3%81%8D%E3%81%97%E3%81%BF04.mp3',
+      BASE + '%E7%AE%B1%E5%A5%B3_%E3%81%A9%E3%81%93%E3%81%AB%E3%81%84%E3%82%8B%E3%81%AE.wav',
+      BASE + '%E6%9C%A8%E6%88%B8%E3%83%BB%E3%81%8B%E3%82%93%E3%81%AC%E3%81%8D%E5%A4%96%E3%81%99.mp3',
+    ],
+    // 訪問者ターン環境音
+    visAmb: [
+      BASE + '%E3%81%8D%E3%81%97%E3%82%80%E5%BA%8A_%E8%A8%AA%E5%95%8F%E8%80%85%E3%82%BF%E3%83%BC%E3%83%B301.mp3',
+      BASE + '%E3%81%8D%E3%81%97%E3%82%80%E5%BA%8A_%E8%A8%AA%E5%95%8F%E8%80%85%E3%82%BF%E3%83%BC%E3%83%B302.mp3',
+      BASE + '%E7%AE%B1%E5%A5%B3_%E3%81%93%E3%81%A3%E3%81%A1%E3%81%8A%E3%81%84%E3%81%A7.wav',
+      BASE + '%E7%AE%B1%E5%A5%B3_%E7%AC%91%E3%81%84%E5%A3%B0.wav',
+    ],
+    // 単発SE
+    akana:    BASE + '%E3%82%A2%E3%82%AB%E3%83%8A%E3%82%A4%E3%83%88%E3%83%93%E3%83%A9.wav',
+    doon:     BASE + '%E3%83%89%E3%83%BC%E3%83%B3.mp3',
+    ushiro:   BASE + '%E7%AE%B1%E5%A5%B3_%E8%A6%8B%E3%81%A4%E3%81%91%E3%81%9F.wav',
+    ushiro2a: BASE + '%E7%AE%B1%E5%A5%B3_%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AE%E5%BE%8C%E3%82%8D.wav',
+    ushiro2b: BASE + '%E7%AE%B1%E5%A5%B3_%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AE%E5%BE%8C%E3%82%8D2.wav',
+    ushiroKill: [
+      BASE + '%E7%AE%B1%E5%A5%B3_%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AE%E5%BE%8C%E3%82%8D.wav',
+      BASE + '%E7%AE%B1%E5%A5%B3_%E3%81%82%E3%81%AA%E3%81%9F%E3%81%AE%E5%BE%8C%E3%82%8D2.wav',
+    ],
+    mitana:   BASE + '%E7%AE%B1%E5%A5%B3_%E8%A6%8B%E3%81%9F%E3%81%AA.wav',
+    merry:    BASE + '%E7%AE%B1%E5%A5%B3_%E3%83%A1%E3%83%AA%E3%83%BC%E3%81%95%E3%82%93.wav',
+    himei:    BASE + '%E7%AE%B1%E5%A5%B3_%E6%82%B2%E9%B3%B4.wav',
+    denwa:    BASE + '%E9%9B%BB%E8%A9%B1%E9%9F%B3.mp3',
+  };
+
+  let _volume = 0.7;
+  let _ambTimer = null;
+  let _ambAudio = null;
+  let _denwaAudio = null;
+  let _denwaActive = false;
+  let _currentAmbPool = null;
+
+  // himeiのみボリュームが異なるため専用設定
+  const HIMEI_VOL_MIN = 0.20;
+  const HIMEI_VOL_MAX = 0.50;
+
+  function _play(src, vol) {
+    if (_denwaActive && src !== TRACKS.denwa) return;
+    const a = new Audio(src);
+    a.volume = Math.max(0, Math.min(1, vol));
+    a.play().catch(() => {});
+    return a;
+  }
+
+  // SE再生：環境音停止＋BGMダック、SE終了後に両方再開
+  function _playWithDuck(src, vol) {
+    if (_denwaActive && src !== TRACKS.denwa) return;
+    const wasAmb = _ambTimer !== null || _ambAudio !== null;
+    const ambPool = _currentAmbPool;
+    stopAmb();
+    const a = new Audio(src);
+    a.volume = Math.max(0, Math.min(1, vol));
+    a.addEventListener('loadedmetadata', () => {
+      const durMs = (a.duration || 3) * 1000;
+      BGM.duck(durMs);
+    });
+    a.play().catch(() => {});
+    if (wasAmb && ambPool) {
+      a.addEventListener('ended', () => { if (!_denwaActive) _scheduleAmb(ambPool); });
+    }
+    return a;
+  }
+
+  function play(key) {
+    const src = TRACKS[key];
+    if (!src || Array.isArray(src)) return;
+    const vol = key === 'himei'
+      ? HIMEI_VOL_MIN + Math.random() * (HIMEI_VOL_MAX - HIMEI_VOL_MIN)
+      : _volume;
+    _playWithDuck(src, vol);
+  }
+
+  function playRandom(keys) {
+    const arr = Array.isArray(keys) ? keys : TRACKS[keys];
+    if (!arr || !arr.length) return;
+    const src = arr[Math.floor(Math.random() * arr.length)];
+    _playWithDuck(src, _volume);
+  }
+
+  // 環境音ループ（SE終了後5〜15秒待機→次のSE）
+  function _scheduleAmb(pool) {
+    if (_ambTimer) { clearTimeout(_ambTimer); _ambTimer = null; }
+    if (_ambAudio) { _ambAudio.pause(); _ambAudio = null; }
+    if (_denwaActive) return;
+
+    const src = pool[Math.floor(Math.random() * pool.length)];
+    // 音量：SE音量の60〜100%でランダム
+    const vol = _volume * (0.6 + Math.random() * 0.4);
+    const a = new Audio(src);
+    a.volume = Math.max(0, Math.min(1, vol));
+    _ambAudio = a;
+
+    a.play().catch(() => {});
+    a.addEventListener('ended', () => {
+      _ambAudio = null;
+      if (_denwaActive) return;
+      const wait = 5000 + Math.random() * 25000; // 5〜30秒
+      _ambTimer = setTimeout(() => _scheduleAmb(pool), wait);
+    });
+  }
+
+  function startAmb(type) {
+    stopAmb();
+    if (_denwaActive) return;
+    const pool = TRACKS[type === 'hako' ? 'hakoAmb' : 'visAmb'];
+    _currentAmbPool = pool;
+    const initialWait = 5000 + Math.random() * 25000; // 初回は5〜30秒後に開始
+    _ambTimer = setTimeout(() => _scheduleAmb(pool), initialWait);
+  }
+
+  function stopAmb() {
+    if (_ambTimer) { clearTimeout(_ambTimer); _ambTimer = null; }
+    if (_ambAudio) { _ambAudio.pause(); _ambAudio = null; }
+  }
+
+  // デンワガナル：BGM停止＋電話音ループ、他SE全禁止
+  function startDenwa() {
+    _denwaActive = true;
+    stopAmb();
+    BGM.stop(500);
+    if (_denwaAudio) { _denwaAudio.pause(); }
+    const a = new Audio(TRACKS.denwa);
+    a.loop = true;
+    a.volume = _volume;
+    _denwaAudio = a;
+    a.play().catch(() => {});
+  }
+
+  function stopDenwa() {
+    _denwaActive = false;
+    if (_denwaAudio) { _denwaAudio.pause(); _denwaAudio = null; }
+  }
+
+  function isDenwaActive() { return _denwaActive; }
+
+  function setVolume(v) {
+    _volume = Math.max(0, Math.min(1, v));
+    if (_denwaAudio) _denwaAudio.volume = _volume;
+    localStorage.setItem('seVolume', _volume);
+  }
+
+  function getVolume() { return _volume; }
+
+  function loadVolume() {
+    const saved = localStorage.getItem('seVolume');
+    if (saved !== null) _volume = parseFloat(saved);
+  }
+
+  return { play, playRandom, startAmb, stopAmb, startDenwa, stopDenwa, isDenwaActive, setVolume, getVolume, loadVolume };
+})();
+
+'use strict';
+// ============================================================
+// CONSTANTS
+// ============================================================
+const PCOLORS=['#c0392b','#2980b9','#27ae60','#f39c12'];
+const PCOLOR_NAMES=['赤','青','緑','黄'];
+const FLAVORS=['足音が、近づいてくる…','どこかで、箱が軋む音がした…','静寂の中に、息遣いを感じる…','暗闇の奥で、何かが微笑んでいる…','ここに… いるよ…','扉の向こうで、衣擦れの音がした…','ねえ… どこにいるの…'];
+const HAKO_THINK_FLAVORS=['どこからか衣擦れの音が聞こえる…','廊下の先で、何かが動いた気がした。','ふいに、空気が冷たくなった。','遠くで、床が軋む音がした。','息を殺して、耳を澄ませる。'];
+const NAKI_FLAVORS=[
+  '…から背筋が凍る叫びが聞こえた…',
+  '…の奥から、何かが叫んでいる…',
+  '…で、鋭い悲鳴が響き渡った…',
+  '…から、怨念が溢れ出すような声が…',
+];
+// 死因別フレーバーテキスト
+const DEATH_FLAVORS_PEEK=[
+  '「$room」の暗闇の中で、$nameの悲鳴が途切れた…',
+  '$nameが覗き込んだ瞬間、「$room」に静寂が訪れた…',
+  '「$room」にいた。$nameはもう戻らない…',
+  '$nameの手が、「$room」の箱の中へと引きずり込まれた…',
+  'かくして$nameは、「$room」で彼女のオトモダチとなった…',
+];
+const DEATH_FLAVORS_POKKURI=[
+  'ポックリさんで示されたコトバは「コ・ノ・ヘ・ヤ」。見上げると、$nameの目に箱女の歪んだ笑みが映った――',
+  'ポックリさんが動いた。「ス・グ・ソ・バ・ニ」――$nameが振り返った瞬間、「$room」に悲鳴が響いた…',
+  '「イ・マ・ウ・シ・ロ」。ポックリさんはそう示した。$nameはもう、振り返れない…',
+  'コトバが紡がれる。「ニ・ゲ・ラ・レ・ナ・イ」――$nameの手が、「$room」でゆっくりと冷たくなっていった…',
+  'ポックリさんが最後に示したコトバは「オ・ト・モ・ダ・チ」。$nameは「$room」で静かに、箱の中へと消えた…',
+];
+const DEATH_FLAVORS_DOWSING=[
+  'ロッドが激しく震えた。$nameが気づいた時には、もう遅かった…',
+  '反応したのは遠くではなく、真後ろだった。「$room」で$nameの息が、止まった…',
+  'ダウジングロッドが示したのは「ここ」だった。$nameがいる、「$room」を…',
+  'ロッドが真下を向いた瞬間、$nameの足元に影が差した――振り返ってはいけなかった…',
+  '震えは止まらなかった。ロッドではなく、$nameの手が。最後まで…',
+];
+const DEATH_FLAVORS_SMARTPHONE=[
+  '画面が真っ暗になった。$nameの顔が映った。その後ろに、もう一つの顔が…',
+  '着信音が鳴り響いた。発信元は「$room」。$nameはもう応答できない…',
+  'シャッター音がした。撮れた写真に$nameは映っていなかった…',
+  '電波が全て遮断された。$nameも、「$room」で遮断された…',
+  '画面越しに笑みが見えた。$nameのものではない、歪んだ笑みが――',
+];
+const DEATH_FLAVORS_USHIRO=[
+  '物音が崩れた瞬間、「$room」で$nameの背後に息遣いがした…気づいた時には、もう終わっていた…',
+  'ずっと、いた。$nameのすぐ後ろに。ずっと、ずっと…',
+  '崩れた音に紛れて、$nameの悲鳴も崩れた…',
+  '振り返るな、と誰かが言った。$nameは振り返った…',
+  '「$room」の物音の影に潜んでいた。$nameが気づいた時、それはもう目の前にいた――',
+];
+const DEATH_FLAVORS_HAKOBI=[
+  'かつて$nameの仲間だったものが、「$room」にいた…',
+  '笑いかけてきた。あの頃と同じ顔で。でも、もう違う…',
+  '$nameは声をかけた。「$room」から返ってきたのは、冷たい手だった…',
+  '箱人の瞳に感情はなかった。ただ、「$room」で$nameを見ていた…',
+  '「助けて」そう言いかけた$nameの言葉は、最後まで届かなかった…',
+];
+const DEATH_FLAVORS_COMBAT=[
+  'それは効かなかった。「$room」で箱女はゆっくりと、$nameに近づいた…',
+  '武器を持つ$nameの手が「$room」で震えた。箱女は微笑んだ…',
+  '何も変わらなかった。ただ、「$room」で$nameの逃げ場がなくなっただけ…',
+  '箱女は傷ひとつなかった。「$room」では、$nameだけが傷ついた…',
+  '挑んだのは間違いだった。$nameはその代償を、永遠に払い続ける…',
+];
+function getDeathFlavor(type,name,roomName){
+  const map={peek:DEATH_FLAVORS_PEEK,pokkuri:DEATH_FLAVORS_POKKURI,dowsing:DEATH_FLAVORS_DOWSING,smartphone:DEATH_FLAVORS_SMARTPHONE,ushiro:DEATH_FLAVORS_USHIRO,hakobi:DEATH_FLAVORS_HAKOBI,combat:DEATH_FLAVORS_COMBAT};
+  const arr=map[type]||DEATH_FLAVORS_PEEK;
+  return arr[Math.floor(Math.random()*arr.length)].replace('$name',name).replace('$room',roomName||'この場所');
+}
+// 部屋名をカナ区切りに変換（…・……・………をランダムで）
+function roomToKana(roomName){
+  const sep=()=>{const r=Math.random();return r<0.33?'…':r<0.66?'……':'………';};
+  return roomName.split('').join(sep());
+}
+
+const POKKURI_FLAVORS=[
+  name=>`10円玉がゆっくりと動き出した。盤上に示されたのは…「$KANA」`,
+  name=>`しんと静まり返った中、10円玉が意思を持つように滑り始めた。「$KANA」`,
+  name=>`指先に冷たい震えが伝わった。10円玉はゆっくりと、確かに、「$KANA」と示した`,
+  name=>`「動かないで」誰かが呟いた瞬間、10円玉が動き出す。「$KANA」`,
+  name=>`部屋の空気が変わった。10円玉は止まることなく文字を紡ぐ——「$KANA」`,
+];
+
+const DOWSING_FLAVORS=[
+  fl=>`ロッドが${fl}の方へ激しく傾いた……`,
+  fl=>`手の中でロッドがぶるりと震え、${fl}を示した`,
+  fl=>`引き寄せられるように、ロッドの先が${fl}へと向く……`,
+  fl=>`ロッドが熱を持ち始めた。その先は——${fl}`,
+  fl=>`静かだったロッドが突然反応した。示す先は${fl}……`,
+];
+
+// 物陰ごとのフレーバー（覗いたとき・チップ発見時）
+const SPOT_PEEK_FLAVORS={
+  '押し入れ':['押し入れの奥に手を伸ばした。暗闇の中に、','軋む扉を開けると、'],
+  'クローゼット':['クローゼットの中を確かめた。衣服の隙間に、','扉の向こうは暗く、'],
+  'ベッドの下':['ベッドの下を恐る恐る覗き込んだ。','床に頬をつけて覗くと、'],
+  'ダブルベッドの下':['ダブルベッドの下を恐る恐る覗き込んだ。','床に頬をつけて覗くと、'],
+  'ソファの下':['ソファをずらして覗き込むと、','クッションを除けた先に、'],
+  '棚の裏':['重い棚を引き離した。その隙間に、','棚の裏側に手を回すと、'],
+  '机の下':['机の下を覗き込んだ。暗い空間の中に、','椅子をどかして見ると、'],
+  '風呂桶の中':['恐る恐る風呂桶を覗き込んだ。水面の向こうに、','浴槽の中を確かめると、'],
+  '洗濯機の中':['洗濯機のドアを開けた。ドラムの中に、','ゆっくりと蓋を持ち上げると、'],
+  '天袋':['脚立に登り、天袋を開けた。暗い空間に、','高い場所を確かめると、'],
+  '物置の奥':['物置の奥へと踏み込んだ。埃の中に、','雑然とした荷物をかき分けると、'],
+};
+function getSpotPrefix(spot){
+  const arr=SPOT_PEEK_FLAVORS[spot];
+  if(arr)return arr[Math.floor(Math.random()*arr.length)];
+  return `「${spot}」を確かめると、`;
+}
+
+const COMBAT_WIN_FLAVORS_NEW=[
+  (item,room)=>`「${room}」に響いた悲鳴。「${item}」が箱女の弱点だった——`,
+  (item,room)=>`箱女は「${item}」の前に崩れ落ちた。「${room}」に静寂が戻る…`,
+  (item,room)=>`「${item}」を突きつけた瞬間、箱女の形が歪んだ——「${room}」で、すべてが終わった`,
+  (item,room)=>`弱点を突かれた箱女は断末魔とともに消えた。「${room}」に残るのは沈黙だけ…`,
+  (item,room)=>`「${item}」が光を放った。箱女は「${room}」の暗闇へと溶けていった——`,
+];
+const COMBAT_FAIL_FLAVORS_NEW=[
+  (item,room)=>`「${item}」は効かなかった……「${room}」に箱女の嗤い声が響く`,
+  (item,room)=>`手応えがない。「${item}」は砕け散り、「${room}」に怒りの気配が満ちた`,
+  (item,room)=>`「${room}」の空気が凍りついた。「${item}」では弱点に届かなかった——`,
+  (item,room)=>`箱女はびくともしなかった。「${item}」が「${room}」の床に転がる…`,
+  (item,room)=>`討伐は失敗した。「${room}」で、箱女の目が赤く輝いた——`,
+];
+const COMBAT_MISS_FLAVORS_NEW=[
+  (item,room)=>`「${room}」を確かめたが……箱女はそこにいなかった。「${item}」は壊れてしまった`,
+  (item,room)=>`空振り。「${room}」には誰もいない。「${item}」が床に散る…`,
+  (item,room)=>`「${item}」を振るったが、空を切るだけだった。「${room}」は静まり返っている`,
+  (item,room)=>`箱女の気配がない。「${item}」は無駄に砕け、「${room}」に沈黙が漂う`,
+  (item,room)=>`外れた——「${room}」に箱女はいなかった。「${item}」はもう使えない`,
+];
+
+const EMPTY_FLAVORS=[
+  'がらくたしか見当たらない…',
+  'ただの暗闇が広がっていた…',
+  '埃が積もっているだけだった…',
+  '何もない。ただ静寂だけがある…',
+  '空っぽだ。誰かが先に取ったのか…',
+  '冷たい空気だけが漂っていた…',
+];
+
+const SAFE_FAIL_FLAVORS=[
+  '金庫はびくともしなかった…',
+  '扉は固く閉ざされたまま、沈黙している…',
+  '何かが違う。金庫は微動だにしなかった…',
+  '鈍い音がして、それだけだった…',
+  '正しくない。金庫はそう告げているようだった…',
+];
+const SAFE_WIN_FLAVORS=[
+  '重い音とともに、扉が開いた…',
+  '金庫が口を開けた。中に、鍵束が光っている…',
+  '長い沈黙の後、鍵束が姿を現した…',
+  '扉が軋みながら開く。鍵束を手に取った…',
+];
+// Tile definitions - doors are in their DEFAULT orientation (rotation=0)
+// Each room within a tile has its own doors
+const TILES=[
+  {id:'hall1f',name:'1階ホール',floor:'1F',fixed:true,
+   rooms:[{id:'hall1f',name:'1階ホール',doors:['top','left','right'],spots:['柱時計の振り子のうしろ'],stairTo:'hall2f_r'}]},
+  {id:'hall2f',name:'青い寝室・2階ホール',floor:'2F',fixed:true,connected:true,
+   rooms:[
+     {id:'hall2f_t',name:'青い寝室',doors:[],spots:['シングルベッドの下'],isTop:true},
+     {id:'hall2f_r',name:'2階ホール',doors:['left','right'],spots:['西洋ヨロイの中'],stairTo:'hall1f'}
+   ]},
+  {id:'kidsroom',name:'子供部屋',floor:'free',onmark:true,
+   rooms:[{id:'kidsroom',name:'子供部屋',doors:['top','left','right'],spots:['タンスの引き出し','オモチャ箱の中','二段ベッドの上段']}]},
+  {id:'dining',name:'食堂',floor:'free',
+   rooms:[{id:'dining',name:'食堂',doors:['top','left','right'],spots:['ダイニングテーブルの下','真っ暗な暖炉の中']}]},
+  {id:'living',name:'居間',floor:'free',isLiving:true,
+   rooms:[{id:'living',name:'居間',doors:['top','left','right','bottom'],spots:['3人がけのソファの下','蓄音機の中','高そうな花瓶の中']}]},
+  {id:'toilet_bath',name:'トイレ・浴室',floor:'free',connected:true,
+   rooms:[
+     {id:'toilet',name:'トイレ',doors:[],spots:['便器の中'],isTop:true},
+     {id:'bath',name:'浴室',doors:['left','right','bottom'],spots:['古い洗濯機','水の張った浴槽']}
+   ]},
+  {id:'storage_kitchen',name:'物置・台所',floor:'free',connected:true,
+   rooms:[
+     {id:'storage',name:'物置',doors:[],spots:['大きな木箱の中'],stairTo:'basement',isTop:true},
+     {id:'kitchen',name:'台所',doors:['left'],spots:['シンクの下','冷蔵庫の中']}
+   ]},
+  {id:'basement',name:'地下室',floor:'B1',fixed:true,
+   rooms:[{id:'basement',name:'地下室',doors:[],spots:['臭いドラム缶の中','大型工具入れの中','積まれたダンボールの後ろ'],stairTo:'storage'}]},
+  {id:'study_red',name:'書斎・赤い部屋',floor:'free',connected:true,onmark:true,hasSafe:true,
+   rooms:[
+     {id:'study',name:'書斎',doors:['top'],spots:['本棚の陰','書斎机の足元'],isTop:true},
+     {id:'redroom',name:'赤い部屋',doors:['right'],spots:['クローゼット','ダブルベッドの下'],onmark:true}
+   ]}
+];
+
+const VISITOR_ITEMS=[
+  {id:'pokkuri',name:'ポックリさん',desc:'同室に他の訪問者がいる時のみ。箱女がいる部屋を質問。同室に箱女がいたら即死。'},
+  {id:'dowsing',name:'ダウジングロッド',desc:'箱女がいる階を把握。同室に箱女がいたら即死。'},
+  {id:'smartphone',name:'スマートフォン',desc:'箱女のセット中チカラor手札1枚を見る。同室に箱女がいたら即死。'},
+  {id:'choushinki',name:'聴診器',desc:'金庫の正解番号1つが含まれるか確認。1回限り。'},
+  {id:'suzu',name:'深菱神社の鈴',desc:'2つ積み成功後の最初の箱女の時間に危険度B・Cのチカラを封印。'}
+];
+
+const CHIKARA=[
+  {no:1,name:'アナタノソバニ',nr:5,timing:'ht',danger:'B',desc:'同階の任意の部屋へ瞬間移動。移動後全チップ確認し潜伏先決定。'},
+  {no:2,name:'スグニイクカラ',nr:3,timing:'ht',danger:'B',desc:'1度に2部屋分移動可。1部屋・移動なしも可。'},
+  {no:3,name:'アカナイトビラ',nr:0,timing:'ht',danger:'A',desc:'任意の扉1箇所を封鎖。次の箱女の時間まで。連続使用不可。'},
+  {no:4,name:'モノガウゴク',nr:0,timing:'ht',danger:'A',desc:'箱女がいる部屋のチップを確認して入れ替え・裏返し可。'},
+  {no:5,name:'ウシロニイル',nr:6,timing:'constant',danger:'C',desc:'物音崩し時に箱女と同室の訪問者全員殺害。手記8枚〜で箱人同室も対象。'},
+  {no:6,name:'ココヲアケテ',nr:5,timing:'interrupt',danger:'B',desc:'訪問者ターン開始時。対象の行動を「物陰を覗く」に強制。'},
+  {no:7,name:'ソノコガホシイ',nr:0,timing:'interrupt',danger:'A',desc:'訪問者ターン開始時。初期アイテム指定orチップランダムで奪取。'},
+  {no:8,name:'ワタシメリーサン',nr:0,timing:'interrupt',danger:'A',desc:'訪問者ターン開始時。メリーさん人形の所持確認→呪い付与。'},
+  {no:9,name:'イツワリノコタエ',nr:0,timing:'constant',danger:'A',desc:'セット中、ポックリさん・ダウジングロッドへの回答で嘘をつける。'},
+  {no:10,name:'デンワガナル',nr:0,timing:'interrupt',danger:'A',desc:'全訪問者をリビングへの最短移動のみに強制。誰かがリビングに入ると終了。1回限り。',once:true}
+];
+
+const PEEK_HAKOONNA_FLAVORS=[
+  'そこにいた。暗闇の中で、箱女がじっとこちらを見ていた…',
+  '目が合った。笑っている。ゆっくりと、手が伸びてきた…',
+  '息が止まった。箱女の顔が、目の前にあった…',
+  '声を上げる間もなかった。冷たい手が、肩に触れた…',
+  '見つけてしまった。いや、見つけられてしまった…',
+];
+const PEEK_HAKOBI_FLAVORS=[
+  'かつての仲間の顔があった。でも、その目には何もない…',
+  'そこにいたのは、もう人ではなかった。笑いかけてきた…',
+  '声をかけようとした。冷たい手が、先に動いた…',
+  '仲間だと思った。瞳を見て、違うと気づいた。もう遅かった…',
+  '懐かしい顔をした何かが、静かに立っていた…',
+];
+const COMBAT_WIN_FLAVORS=[
+  '箱女の体が光に包まれ、静かに消えていった…館に、長い沈黙が訪れた。',
+  '断末魔すら上げず、箱女は霧のように散った…勝利の実感が、じわりと湧いてくる。',
+  '箱女はただ、微笑んだ。そして次の瞬間、もうそこにはいなかった…',
+  '弱点を突かれた箱女は膝をつき、やがて暗闘の中へ溶けていった…',
+  'それは一瞬の出来事だった。箱女の瞳が揺らぎ、永遠に閉じた…',
+];
+const COMBAT_MISS_FLAVORS=[
+  'しんと静まり返っている。箱女はここにいない…アイテムが虚しく床に転がった。',
+  '手応えがない。ただ冷たい空気だけが残っている…',
+  '空振りだった。どこかで、くすくすと笑い声が聞こえた気がした…',
+  'ここには何もいない。アイテムは無駄になった…それでも、諦めてはいけない。',
+  '静寂だけがある。箱女はまだ、どこかに潜んでいる…',
+];
+const GOFU_FLAVORS=[
+  '護符が怪しく光り、何かが引き裂かれる音がした…',
+  '空気が歪んだ。得体の知れない何かが、断ち切られた…',
+  '護符が燃え尽きる。暗闇の奥で、何かの悲鳴が聞こえた気がした…',
+  'かすかな震えと共に、見えない力が霧散した…',
+  '護符は沈黙した。それだけで、十分だった…',
+];
+const NOTE_NAMES=['ソノコガホシイ','イツワリノコタエ','ワタシメリーサン','アカナイトビラ','スグニイクカラ','モノガウゴク','アナタノソバニ','ウシロニイル','デンワガナル','ココヲアケテ'];
+
+// Valid room IDs and spot names for AI validation
+const VALID_ROOMS={};
+const VALID_SPOTS={};
+TILES.forEach(t=>t.rooms.forEach(r=>{
+  VALID_ROOMS[r.id]=r.name;
+  VALID_SPOTS[r.id]=r.spots;
+}));
+
+// ============================================================
+// STATE
+// ============================================================
+let GS={
+  players:[],diff:1,regenLeft:1,debugMode:false,
+  gameActive:false,mapHidden:false,
+  mapLayout:[],
+  adj:{},
+  gm:{
+    weakness:-1,safeNums:[],
+    chips:{},
+    hPos:{roomId:null,spot:null,revealed:false},
+    hKnow:{},
+    hKnowItems:{},
+    hKnowInfoTargets:{},
+    no4Used:{},
+    hHand:[],hSet:[],
+    hItem:null,
+    no3Last:false,no10Used:false,no10Active:false,no10Strategy:null,no8JustUsed:false,no7StolenItem:null,no6Forced:false,
+    actedThisTurn:false,tokenStackedThisTurn:false,
+    sealedConn:null,
+    suzuNext:false,
+    nakigawaCount:0,htCount:0,pendingDroppedChips:null,tokenCount:0,_pendingHTime:false,
+    pubNotes:[],
+    hakobitoPlacements:[],
+    overheard:[],
+    deck:[],
+    hTarget:null,
+  },
+  visitors:[],
+  curP:0,phase:'visitor',
+  htStep:0,
+  pendingHakobi:[],
+  log:[],
+};
+
+// ============================================================
+// SAVE & RESUME (localStorage)
+// ============================================================
+const SAVE_KEY='hakoonna_save_v45';
+
+function saveGame(){
+  if(!GS.gameActive||!GS.visitors||!GS.visitors.length)return;
+  try{
+    const payload={version:45,savedAt:Date.now(),gs:GS,debugLog:_debugLog};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
+  }catch(e){
+    console.warn('Save failed:',e);
+  }
+}
+
+function clearSavedGame(){
+  try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+  updateResumeUI();
+}
+
+function updateResumeUI(){
+  const area=document.getElementById('resume-area');
+  const meta=document.getElementById('resume-meta');
+  if(!area||!meta)return;
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw){area.style.display='none';return;}
+    const data=JSON.parse(raw);
+    if(!data||!data.gs||!data.gs.gameActive||!data.gs.visitors?.length){
+      area.style.display='none';return;
+    }
+    const g=data.gs;
+    const alive=g.visitors.filter(v=>!v.dead&&!v.hakobi).length;
+    const total=g.visitors.length;
+    const notes=g.gm?.pubNotes?.length||0;
+    const ht=g.gm?.htCount||0;
+    const dt=new Date(data.savedAt||Date.now());
+    const timeStr=`${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+    meta.textContent=`保存日時 ${timeStr} ／ 生存 ${alive}/${total}人 ／ 手記 ${notes}/10 ／ 箱女の時間 ${ht}回`;
+    area.style.display='flex';
+  }catch(e){
+    area.style.display='none';
+  }
+}
+
+function clearSavedGameWithConfirm(){
+  openModal('中断データの削除',`
+    <div class="fs-sm" style="margin-bottom:.8rem">保存されている中断データを削除しますか？</div>
+    <div class="row">
+      <button class="btn btn-red btn-sm" onclick="clearSavedGame();closeModal()">削除する</button>
+      <button class="btn btn-sm" onclick="closeModal()">キャンセル</button>
+    </div>`);
+}
+
+function resumeSavedGame(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return;
+    const data=JSON.parse(raw);
+    if(!data||!data.gs)return;
+    GS=data.gs;
+    GS.gameActive=true;
+    GS.mapHidden=!!GS.mapHidden;
+    if(!GS.gm.hKnowInfoTargets)GS.gm.hKnowInfoTargets={};
+    GS.gm.actedThisTurn=!!GS.gm.actedThisTurn;
+    GS.gm.tokenStackedThisTurn=!!GS.gm.tokenStackedThisTurn;
+    _debugLog.length=0;
+    if(Array.isArray(data.debugLog))data.debugLog.forEach(item=>_debugLog.push(item));
+    const dbgToggle=document.getElementById('debug-toggle');
+    if(dbgToggle)dbgToggle.checked=!!GS.debugMode;
+
+    showS('s-game');
+    renderGameMap();
+    renderUI();
+
+    if(GS.gm.no10Active){
+      SE.startDenwa();
+    } else if(GS.phase==='hakoonna_time'||GS.phase==='hakobi_action'){
+      BGM.switchTo('hakoonna',300,400);
+      SE.stopAmb();SE.startAmb('hako');
+    } else {
+      BGM.switchTo('visitor',300,400);
+      SE.stopAmb();SE.startAmb('vis');
+    }
+
+    if(GS.phase==='visitor'&&!GS.gm.tokenStackedThisTurn&&!GS.gm.no6Forced){
+      _showTokenDialog();
+    }
+  }catch(e){
+    alert('中断データの読み込みに失敗しました。');
+    console.error(e);
+  }
+}
+
+// ============================================================
+// SCREEN
+// ============================================================
+function showS(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(['s-title','s-story','s-setup1','s-setup2','s-setup3'].includes(id)){
+    SE.stopAmb();SE.stopDenwa();
+    BGM.play('title');
+    if(id==='s-title')updateResumeUI();
+  } else if(id==='s-victory'){
+    SE.stopAmb();SE.stopDenwa();
+    BGM.stop(800);
+  }
+}
+function goSetup(){
+  const el=document.getElementById('darkness-overlay');
+  if(el){el.style.transition='none';el.style.opacity='0';el.style.display='none';}
+  GS.players=[];GS.diff=1;GS.regenLeft=1;setPC(2);setDiff(1);showS('s-setup1');
+}
+
+// ══ 間（ま）演出：画面を暗転させてからコールバック実行 ══
+function withDarknessPause(prob,callback){
+  if(Math.random()>prob){setTimeout(callback,500);return;}
+  const dur=1500+Math.random()*1000;
+  const el=document.getElementById('darkness-overlay');
+  el.style.display='block';
+  el.style.opacity='0';
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      el.style.opacity='1';
+      setTimeout(()=>{
+        // コールバック（openModal）を先に実行
+        callback();
+        // モーダルのフェードイン完了(約200ms)を待ってからオーバーレイをフェードアウト
+        setTimeout(()=>{
+          el.style.opacity='0';
+          setTimeout(()=>{el.style.display='none';},320);
+        },220);
+      },dur);
+    });
+  });
+}
+
+// 重要な物陰かどうかを判定
+function isImportantSpot(key){
+  const chip=GS.gm.chips[key];
+  if(!chip)return false;
+  return chip.type==='exit'||chip.type==='merry'||chip.hasSafe||chip.type==='combat'&&chip.isWeakness;
+}
+
+const STORY_PAGES=[
+  `山道を車で走っていると、あたりはだんだん白い霧に包まれていく。\n前がよく見えなくて、何度も同じようなカーブをぐるぐる回っている気がする。\n\n気づいたときには、もう空は暗くなりはじめていた。`,
+  `ヘッドライトだけが、細い道をぼんやり照らしている。\n\nそのとき。\n\n霧の向こうに、黒い影がゆっくり浮かび上がる。`,
+  `車を近づけると、それが「家」だと分かる。\nでも、普通の家じゃない。\n\n大きくて古い洋館。\nしかも――窓が、ひとつもない。\n\n中の様子がまったく見えない。\nまるで、外からのぞかれるのを、はじめから拒んでいるみたいに。`,
+  `君たちは思わず言葉を失う。\n\nなぜなら、その建物はさっきまでスマートフォンで見ていた怖い話に出てきた「館」と、そっくりだったからだ。\n形も、大きさも、暗い雰囲気まで、全部同じ。`,
+  `「……ちょっと入ってみない？」\n\n誰かが、無理に明るく言う。\n笑っているはずなのに、その声は少しかすれている。\n\n「霧が晴れるまで、ここで待てばいいしさ」\n\n本当にそうだろうか。\nでも、引き返す道も、もう分からない。`,
+  `気づけば君たちは、車を降りている。\n\n足元の砂利が、ジャリ、と音を立てるたびに、やけに大きく響く。\n\n重たいドアに手をかける。\nひんやりしていて、嫌な感じがする。`,
+  `ゆっくり押すと――\n\nギィ……\n\n大きな音を立てて、扉が開く。\n\n中は真っ暗だ。\n\nその奥から。\n\nかすかに、誰かの気配がする。`,
+  `君たちは、知らないうちに一歩、また一歩と中へ進んでいく。\n\n\n――この館には、少女がいる。`,
+];
+let _storyPage=0;
+let _storyReady=false;
+
+function startStory(){
+  _storyPage=0;
+  _storyReady=false;
+  const storyEl=document.getElementById('s-story');
+  // 既存リスナーを確実に除去してから追加
+  storyEl.removeEventListener('click',advanceStory);
+  storyEl.addEventListener('click',advanceStory);
+  showS('s-story');
+  renderStoryPage();
+}
+
+function renderStoryPage(){
+  _storyReady=false;
+  const textEl=document.getElementById('story-text');
+  const hintEl=document.getElementById('story-hint');
+  const isLast=_storyPage>=STORY_PAGES.length-1;
+
+  // まずフェードアウト
+  textEl.style.transition='none';
+  hintEl.style.transition='none';
+  textEl.style.opacity='0';
+  hintEl.style.opacity='0';
+  hintEl.textContent=isLast?'タッチして洋館へ入る':'タッチして次へ';
+
+  // テキストをセットしてからdouble rAFでトランジション開始
+  setTimeout(()=>{
+    textEl.textContent=STORY_PAGES[_storyPage];
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        textEl.style.transition='opacity 2s ease';
+        textEl.style.opacity='1';
+        setTimeout(()=>{
+          hintEl.style.transition='opacity .6s ease';
+          hintEl.style.opacity='1';
+          _storyReady=true;
+        },2100);
+      });
+    });
+  },100);
+}
+
+function advanceStory(){
+  if(!_storyReady)return;
+  _storyReady=false;
+  if(_storyPage>=STORY_PAGES.length-1){
+    const storyEl=document.getElementById('s-story');
+    // リスナーを完全除去してからフェードアウト
+    storyEl.removeEventListener('click',advanceStory);
+    storyEl.style.pointerEvents='none';
+    storyEl.style.transition='opacity .8s ease';
+    storyEl.style.opacity='0';
+    setTimeout(()=>{
+      storyEl.style.opacity='';
+      storyEl.style.transition='';
+      storyEl.style.pointerEvents='';
+      goSetup();
+    },850);
+  } else {
+    _storyPage++;
+    renderStoryPage();
+  }
+}
+const TUTORIAL_TEXT=`🕸️ 「ハコオンナ」生き残るための手引き 🕸️
+
+霧の中に現れた不気味な洋館へようこそ。
+君たちの目的は、この館に潜む「箱女」に殺される前に、館から生還することです。
+
+━━━━━━━━━━━━━━━━
+1. 手番の流れ：慎重に「物音」を積み上げろ
+━━━━━━━━━━━━━━━━
+
+訪問者の手番は、まず「物音トークンを積む」ことから始まります。
+
+▶ 物音トークンを積む
+「物音チップ」に記された数字（1〜5）の上に、トークンを1枚ずつ慎重に重ねます。
+
+▶ 成功したら
+トークンを倒さずに積めたら、あなたの「行動」が開始できます。
+
+▶ 失敗したら（崩れたら）
+即座にあなたの手番は終了し、恐怖の「箱女の時間」が始まってしまいます。
+
+▶ パス
+トークンを積まずに手番をパスすることもできますが、その場合は行動もできません。
+
+━━━━━━━━━━━━━━━━
+2. あなたができる3つの行動（行動消費）
+━━━━━━━━━━━━━━━━
+
+トークンの積み上げに成功したら、以下のいずれか1つを選んで実行します。
+
+▶ 部屋を移動する
+隣接する部屋（扉や階段で繋がっている場所）へ移動します。
+
+▶ 物陰を覗き込む
+今いる部屋にある物陰を1つ選び、自分だけ中身を確認します。
+アイテムや手記が見つかることもありますが、箱女を覗いてしまうと即座に死亡します。
+
+▶ アイテムを使う
+手に入れたアイテムカードやチップを使用して、探索を有利に進めます。
+
+━━━━━━━━━━━━━━━━
+3. 勝利への道（イキノコルミチ）
+━━━━━━━━━━━━━━━━
+
+生き残るための方法は3つ。誰か一人が達成すれば、生存者全員の勝利です。
+
+【脱出】
+金庫の3つの正解番号を推理し、「鍵束」を手に入れて「秘密の脱出口」から逃げ出す。
+
+【討伐】
+箱女の弱点を特定し、正しい「討伐アイテム」を箱女が潜む場所に叩き込む。
+
+【供養】
+「メリーさん人形」を手に入れ、館のどこかにある箱女の「亡骸」に供える。
+
+━━━━━━━━━━━━━━━━
+💡 探索のコツ
+━━━━━━━━━━━━━━━━
+
+▶ アイテムの共有
+同じ部屋にいる仲間とは、持っている情報を教え合ったり、アイテムを交換したりできます。別な部屋にいる仲間にも情報を伝える事が出来ますが、その際は箱女もその声を聞いています。
+
+▶ 死んでしまった場合
+もし死んでしまっても終わりではありません。あなたは「箱人（ハコビト）」となり、今度は箱女の手先として仲間に襲いかかることになります。
+
+この館の出口は、君たちの勇気と協力の先にあります。それでは、探索を開始してください。
+
+
+━━━━━━━━━━━━━━━━
+4. 初期アイテムを使いこなせ（訪問者アイテム）
+━━━━━━━━━━━━━━━━
+
+ゲーム開始時に選んだアイテムは、あなたの生存率を上げる強力な武器ですが、「箱女が近くにいる時に使うと死ぬ」という高いリスクを伴うものもあります。
+
+▶ 探知系（ポックリさん・ダウジングロッド・スマートフォン）
+箱女の居場所や手札を暴くことができますが、使用時に同じ部屋に箱女が潜んでいた場合、その場で即座に殺害されてしまいます。
+
+▶ サポート系
+・聴診器：金庫の番号を1つ宣言し、当たっていればチップを公開できます（使い捨て）。
+・深菱神社の鈴：1手番に物音トークンを2枚積む代わりに、箱女の強力なチカラを一時的に封じます。
+
+━━━━━━━━━━━━━━━━
+5. 拾ったチップを勝利に繋げろ（アイテムチップ）
+━━━━━━━━━━━━━━━━
+
+物陰を覗いて手に入れたアイテムは、手元に保持し、「行動消費」として使用できます。
+
+▶ 情報を集めるアイテム（鍵番号・討伐情報）
+・鍵番号：金庫の「正解ではない番号」です。これらを集めることで消去法により正解の番号を導き出せます。
+・討伐情報：箱女に「効かないアイテム」が記されています。2枚集めれば、3種類ある討伐アイテムのうち、唯一の弱点を特定できます。
+
+▶ 箱女を妨害するアイテム
+・怪しい護符：箱女がセットしている「ツカウチカラ」を1枚選び、カードごと破壊してゲームから除外します（使い捨て）。
+・消火器：物音を立ててしまった際、「箱女の時間」を発生させずに手番を終えることができる、唯一の守りの手段です。
+
+▶ 勝利に不可欠な特殊アイテム
+・メリーさん人形：「供養勝利」に必要ですが、箱女の呪い（NO.8）を受けると物音トークンを常に2枚積まされるペナルティが発生する、危険なアイテムでもあります。
+
+━━━━━━━━━━━━━━━━
+アイテムは強力ですが、使うタイミングを間違えれば箱女の餌食となります。
+仲間と情報を共有し、最適なタイミングでそのチカラを解放してください。`;
+
+function toggleDebugMode(flag){
+  GS.debugMode=!!flag;
+  const setupChk=document.getElementById('debug-toggle');
+  if(setupChk)setupChk.checked=GS.debugMode;
+  if(GS.gameActive){renderUI();saveGame();}
+}
+
+function openSettings(){
+  const bgmVol = Math.round(BGM.getVolume() * 100);
+  const seVol  = Math.round(SE.getVolume() * 100);
+  openModal('設定',`
+    <div class="col" style="gap:.65rem">
+      <div style="padding:.3rem 0 .1rem">
+        <div class="fs-xs c-muted" style="margin-bottom:.4rem">BGM音量</div>
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span class="fs-xs c-muted">🔇</span>
+          <input type="range" id="bgm-vol-slider" min="0" max="100" value="${bgmVol}"
+            style="flex:1;accent-color:var(--gold);cursor:pointer"
+            oninput="BGM.setVolume(this.value/100);document.getElementById('bgm-vol-label').textContent=this.value+'%'">
+          <span class="fs-xs c-muted">🔊</span>
+          <span class="fs-xs" id="bgm-vol-label" style="min-width:2.4rem;text-align:right">${bgmVol}%</span>
+        </div>
+      </div>
+      <div style="padding:.1rem 0 .2rem">
+        <div class="fs-xs c-muted" style="margin-bottom:.4rem">効果音音量</div>
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span class="fs-xs c-muted">🔇</span>
+          <input type="range" id="se-vol-slider" min="0" max="100" value="${seVol}"
+            style="flex:1;accent-color:var(--gold);cursor:pointer"
+            oninput="SE.setVolume(this.value/100);document.getElementById('se-vol-label').textContent=this.value+'%'">
+          <span class="fs-xs c-muted">🔊</span>
+          <span class="fs-xs" id="se-vol-label" style="min-width:2.4rem;text-align:right">${seVol}%</span>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;background:var(--surface);border:1px solid var(--border);font-size:.83rem;cursor:pointer">
+        <input type="checkbox" ${GS.debugMode?'checked':''} onchange="toggleDebugMode(this.checked)" style="width:1rem;height:1rem;accent-color:var(--red3)">
+        <span>デバッグモード（箱女の位置表示＋1ターン無限行動）</span>
+      </label>
+      <button class="btn btn-sm btn-full" onclick="closeModal();openTutorial()">チュートリアルを読む</button>
+      <button class="btn btn-sm btn-red btn-full" onclick="closeModal();confirmReset()">タイトル画面に戻る</button>
+    </div>`);
+}
+
+function openTutorial(){
+  openModal('チュートリアル',`
+    <div style="white-space:pre-wrap;font-size:.82rem;line-height:1.9;color:var(--text2);max-height:60vh;overflow-y:auto;padding-right:.3rem">${TUTORIAL_TEXT}</div>
+    <button class="btn btn-sm btn-full" style="margin-top:.8rem" onclick="closeModal()">閉じる</button>`);
+}
+
+function confirmReset(){
+  openModal('メニューへ戻る',`
+    <div class="fs-sm" style="margin-bottom:.8rem;line-height:1.8">タイトル画面へ戻りますか？<br>中断データを残しておくと、あとから再開できます。</div>
+    <div class="col" style="gap:.45rem">
+      <button class="btn btn-gold btn-sm btn-full" onclick="saveGame();closeModal();showS('s-title')">中断データを残してタイトルへ戻る</button>
+      <button class="btn btn-red btn-sm btn-full" onclick="clearSavedGame();location.reload()">データを破棄してリセット</button>
+      <button class="btn btn-sm btn-full" onclick="closeModal()">キャンセル</button>
+    </div>`);
+}
+
+// ============================================================
+// SETUP STEP1
+// ============================================================
+function setPC(n){
+  GS.players=[];
+  for(let i=0;i<n;i++) GS.players.push({id:i,name:`訪問者${i+1}`,color:PCOLORS[i],colorName:PCOLOR_NAMES[i],item:VISITOR_ITEMS[i%VISITOR_ITEMS.length].id});
+  renderPList();
+}
+function renderPList(){
+  document.getElementById('player-list').innerHTML=GS.players.map((p,i)=>`
+    <div class="p-item">
+      <div class="p-dot" style="background:${p.color}"></div>
+      <input class="p-inp" value="${p.name}" onchange="GS.players[${i}].name=this.value">
+      <select class="p-sel" onchange="GS.players[${i}].item=this.value">
+        ${VISITOR_ITEMS.map(it=>`<option value="${it.id}" ${p.item===it.id?'selected':''}>${it.name}</option>`).join('')}
+      </select>
+    </div>`).join('');
+}
+function setDiff(d){
+  GS.diff=d;
+  [0,1,2,3,4].forEach(i=>{const el=document.getElementById(`d${i}`);if(el){el.style.borderColor=i===d?'var(--red)':'';el.style.color=i===d?'var(--red3)':'';;}});
+  const warn=document.getElementById('diff-warning');
+  if(warn)warn.style.display=d===4?'block':'none';
+}
+
+// ============================================================
+// SETUP STEP2: MAP GENERATION
+// ============================================================
+function goMapSetup(){
+  generateMap();
+  showS('s-setup2');
+}
+
+function generateMap(){
+  // Try up to 200 times to get a valid connected map
+  for(let attempt=0;attempt<200;attempt++){
+    const result=tryGenerateMap();
+    if(result){GS.mapLayout=result;buildAdjacency();renderMapPreview('map-preview');return;}
+  }
+  // Fallback: use fixed layout
+  console.warn('マップ生成失敗：フォールバックマップを使用');
+  addLog('マップ生成：固定レイアウトを使用','hako');
+  GS.mapLayout=buildFallbackMap();
+  buildAdjacency();
+  renderMapPreview('map-preview');
+}
+
+function tryGenerateMap(){
+  const fixed1F=TILES.find(t=>t.id==='hall1f');
+  const fixed2F=TILES.find(t=>t.id==='hall2f');
+  const fixedB1=TILES.find(t=>t.id==='basement');
+  const freeTiles=TILES.filter(t=>t.floor==='free');
+
+  const fixed1FOnly=freeTiles.filter(t=>t.id==='storage_kitchen');
+  const remaining=freeTiles.filter(t=>t.id!=='storage_kitchen');
+  const shuffled=[...remaining].sort(()=>Math.random()-.5);
+  const extra2F=1+Math.floor(Math.random()*2);
+  const tiles2F=[fixed2F,...shuffled.slice(0,extra2F)];
+  const tiles1F=[fixed1F,...fixed1FOnly,...shuffled.slice(extra2F)];
+
+  const layout=[];
+
+  // 1Fタイルをグリッド上にBFS的に配置（横一列固定をやめる）
+  const placed1F=placeTilesGrid(tiles1F,2);// row=2スタート
+  if(!placed1F)return null;
+  placed1F.forEach(p=>layout.push(p));
+
+  // 2Fタイルも同様にグリッド配置（row=0スタート）
+  const placed2F=placeTilesGrid(tiles2F,0);
+  if(!placed2F)return null;
+  placed2F.forEach(p=>layout.push(p));
+
+  // B1固定
+  layout.push({tileId:'basement',col:0,row:4,rotation:0,floor:'B1'});
+
+  // 全タイルが連結しているかBFSで確認
+  if(!verifyFullConnectivity(layout))return null;
+  return layout;
+}
+
+function placeTilesGrid(tiles,startRow){
+  if(!tiles.length)return[];
+  const floorKey=startRow===0?'2F':'1F';
+  const layout=[];
+  const occupied=new Set();
+
+  // 最初のタイル（固定タイル）を(0, startRow)に配置
+  const firstRot=tiles[0].fixed?0:[0,90,180,270][Math.floor(Math.random()*4)];
+  layout.push({tileId:tiles[0].id,col:0,row:startRow,rotation:firstRot,floor:floorKey});
+  occupied.add('0,'+startRow);
+
+  // 残りのタイルを「ドアが向き合う位置」にのみ配置
+  for(let i=1;i<tiles.length;i++){
+    const t=tiles[i];
+    const rotations=t.fixed?[0]:[0,90,180,270];
+    // シャッフルして試す順番をランダムに
+    const shuffledRots=[...rotations].sort(()=>Math.random()-.5);
+
+    // 既存タイルのドアが開いている方向の隣接マスを候補に
+    const candidates=[];
+    layout.forEach(pl=>{
+      const plDoors=getEffectiveDoors(pl.tileId,pl.rotation);
+      plDoors.forEach(d=>{
+        const dc=d==='right'?1:d==='left'?-1:0;
+        const dr=d==='bottom'?1:d==='top'?-1:0;
+        const nc=pl.col+dc,nr=pl.row+dr;
+        if(occupied.has(nc+','+nr))return;
+        // この位置に新タイルを置いたとき、向き合うドアがあるか確認
+        shuffledRots.forEach(rot=>{
+          const newDoors=getEffectiveDoors(t.id,rot);
+          if(newDoors.includes(opp(d))){
+            candidates.push({col:nc,row:nr,rot:rot});
+          }
+        });
+      });
+    });
+
+    if(!candidates.length)return null;
+    // ランダムに選択
+    const pos=candidates[Math.floor(Math.random()*candidates.length)];
+    layout.push({tileId:t.id,col:pos.col,row:pos.row,rotation:pos.rot,floor:floorKey});
+    occupied.add(pos.col+','+pos.row);
+  }
+  return layout;
+}
+
+function verifyFullConnectivity(layout){
+  // 全タイルのroomIdを収集
+  const allRooms=new Set();
+  layout.forEach(tl=>{
+    const tile=TILES.find(t=>t.id===tl.tileId);
+    if(tile)tile.rooms.forEach(r=>allRooms.add(r.id));
+  });
+
+  // 一時的なadjを構築
+  const tmpAdj={};
+  allRooms.forEach(id=>tmpAdj[id]=[]);
+
+  // Internal connections
+  layout.forEach(tl=>{
+    const tile=TILES.find(t=>t.id===tl.tileId);
+    if(!tile||tile.rooms.length<2)return;
+    const r0=tile.rooms[0],r1=tile.rooms[1];
+    if(!tmpAdj[r0.id].includes(r1.id))tmpAdj[r0.id].push(r1.id);
+    if(!tmpAdj[r1.id].includes(r0.id))tmpAdj[r1.id].push(r0.id);
+  });
+
+  // Stair connections
+  layout.forEach(tl=>{
+    const tile=TILES.find(t=>t.id===tl.tileId);
+    if(!tile)return;
+    tile.rooms.forEach(r=>{
+      if(r.stairTo&&allRooms.has(r.stairTo)){
+        if(!tmpAdj[r.id].includes(r.stairTo))tmpAdj[r.id].push(r.stairTo);
+        if(!tmpAdj[r.stairTo].includes(r.id))tmpAdj[r.stairTo].push(r.id);
+      }
+    });
+  });
+
+  // Door connections（buildAdjacencyと同じ部屋単位のロジック）
+  layout.forEach(tl=>{
+    const myTile=TILES.find(t=>t.id===tl.tileId);
+    if(!myTile)return;
+    myTile.rooms.forEach(myRoom=>{
+      (myRoom.doors||[]).forEach(rawD=>{
+        const d=rotateDoor(rawD,tl.rotation);
+        const nc=tl.col+(d==='right'?1:d==='left'?-1:0);
+        const nr=tl.row+(d==='bottom'?1:d==='top'?-1:0);
+        const neighbor=layout.find(l=>l.col===nc&&l.row===nr&&l.floor===tl.floor);
+        if(!neighbor)return;
+        const nTile=TILES.find(t=>t.id===neighbor.tileId);
+        if(!nTile)return;
+        const nRoom=nTile.rooms.find(r=>(r.doors||[]).map(dr=>rotateDoor(dr,neighbor.rotation)).includes(opp(d)));
+        if(nRoom){
+          if(!tmpAdj[myRoom.id].includes(nRoom.id))tmpAdj[myRoom.id].push(nRoom.id);
+          if(!tmpAdj[nRoom.id].includes(myRoom.id))tmpAdj[nRoom.id].push(myRoom.id);
+        }
+      });
+    });
+  });
+
+  // BFSで全部屋が連結しているか確認（hall1fから開始）
+  if(!allRooms.has('hall1f'))return false;
+  const visited=new Set(['hall1f']);
+  const queue=['hall1f'];
+  while(queue.length){
+    const cur=queue.shift();
+    (tmpAdj[cur]||[]).forEach(nb=>{if(!visited.has(nb)){visited.add(nb);queue.push(nb);}});
+  }
+  // 全部屋が訪問されたか確認（地下室はstairs経由で繋がっているはず）
+  for(const id of allRooms){if(!visited.has(id))return false;}
+  return true;
+}
+
+function getEffectiveDoors(tileId,rotation){
+  const tile=TILES.find(t=>t.id===tileId);
+  if(!tile)return[];
+  const allDoors=new Set();
+  tile.rooms.forEach(r=>{(r.doors||[]).forEach(d=>allDoors.add(rotateDoor(d,rotation)));});
+  return[...allDoors];
+}
+
+function rotateDoor(d,rot){
+  if(rot===0)return d;
+  const m90={top:'right',right:'bottom',bottom:'left',left:'top'};
+  const m180={top:'bottom',bottom:'top',left:'right',right:'left'};
+  const m270={top:'left',left:'bottom',bottom:'right',right:'top'};
+  if(rot===90)return m90[d]||d;
+  if(rot===180)return m180[d]||d;
+  if(rot===270)return m270[d]||d;
+  return d;
+}
+
+function opp(d){return{top:'bottom',bottom:'top',left:'right',right:'left'}[d]||d;}
+
+function buildFallbackMap(){
+  // フォールバック：ドアが確実に繋がる固定レイアウト
+  return[
+    {tileId:'hall2f',      col:0,row:0,rotation:0,  floor:'2F'},
+    {tileId:'dining',      col:1,row:0,rotation:0,  floor:'2F'},
+    {tileId:'study_red',   col:2,row:0,rotation:180,floor:'1F'},
+    {tileId:'storage_kitchen',col:0,row:1,rotation:180,floor:'1F'},
+    {tileId:'kidsroom',    col:1,row:1,rotation:0,  floor:'1F'},
+    {tileId:'hall1f',      col:2,row:1,rotation:0,  floor:'1F'},
+    {tileId:'living',      col:3,row:1,rotation:0,  floor:'1F'},
+    {tileId:'toilet_bath', col:4,row:1,rotation:0,  floor:'1F'},
+    {tileId:'basement',    col:0,row:4,rotation:0,  floor:'B1'},
+  ];
+}
+
+// ============================================================
+// HAKOONNA TARGET RESOLVE (v45)
+// ============================================================
+function _hakoKnowsVisItem(v,type){
+  const diff=GS.diff;
+  const pid=v.playerId;
+  if(diff===0)return v.items.includes(type);
+  if(diff===4)return v.items.includes(type)||v.chips.some(c=>c.type===type);
+  return (GS.gm.hKnowItems[pid]||[]).includes(type)||v.items.includes(type);
+}
+
+function resolveHakoonnaTarget(){
+  const hp=GS.gm.hPos;
+  const aliveVis=GS.visitors.filter(v=>!v.dead&&!v.hakobi);
+  if(!aliveVis.length){GS.gm.hTarget=null;return;}
+
+  const diff=GS.diff;
+  const hDist=computeDistancesFrom(hp.roomId);
+  const visHasItem=(v,type)=>_hakoKnowsVisItem(v,type);
+
+  const nakigaiEntry=Object.entries(GS.gm.chips).find(([,c])=>c.type==='nakigai');
+  const nakigaiRoom=nakigaiEntry?nakigaiEntry[0].split(':')[0]:null;
+  const exitEntry=diff>0?Object.entries(GS.gm.hKnow).find(([,c])=>c&&c.type==='exit'):null;
+  const exitRoom=exitEntry?exitEntry[0].split(':')[0]:null;
+
+  function visKnows(v,type){
+    return Object.entries(v.knownSpots||{}).some(([key])=>{const c=GS.gm.chips[key];return c&&c.type===type;});
+  }
+  function anyVisKnows(type){return aliveVis.some(v=>visKnows(v,type));}
+  function visDistTo(v,roomId){const d=computeDistancesFrom(v.roomId);return d[roomId]??999;}
+
+  // 討伐情報把握による警戒（非全知モードでの透視を防止）
+  function visHasCombatWeapon(v){
+    if(diff===4)return v.chips.some(c=>c.type==='combat'&&c.isWeakness);
+    return visHasItem(v,'combat');
+  }
+  function visKnowsWeakness(v){
+    if(diff<2)return false;
+    if(diff===4)return v.chips.filter(c=>c.type==='info').length>=2;
+    const knownTargets=(GS.gm.hKnowInfoTargets||{})[v.playerId]||[];
+    return knownTargets.length>=2;
+  }
+  const highAlertVis=diff>=2?aliveVis.filter(v=>visHasCombatWeapon(v)&&visKnowsWeakness(v)):[];
+  const lowAlertVis=diff>=2?aliveVis.filter(v=>visHasCombatWeapon(v)&&!visKnowsWeakness(v)):[];
+
+  let target=null;let reason='';
+
+  const swingProb=[0.3,0.15,0.05,0,0][diff]||0;
+  if(swingProb>0&&Math.random()<swingProb){
+    const adjRooms=getAdj(hp.roomId);
+    if(adjRooms.length){
+      target=adjRooms[Math.floor(Math.random()*adjRooms.length)];
+      reason='揺らぎ行動';
+    }
+  }
+
+  if(!target&&diff>=3){
+    const allVisKnown=new Set(aliveVis.flatMap(v=>Object.keys(v.knownSpots||{})));
+    const curRoomDef=getRoomDef(hp.roomId);
+    if(curRoomDef){
+      const unexploredInCur=curRoomDef.spots.filter(s=>!allVisKnown.has(`${hp.roomId}:${s}`));
+      if(unexploredInCur.length>0&&aliveVis.some(v=>v.roomId===hp.roomId)){
+        target=hp.roomId;reason='先回りA:現在部屋に未確認物陰';
+      }
+    }
+    if(!target){
+      aliveVis.forEach(v=>{
+        if(target)return;
+        const hist=v.roomHistory||[];
+        if(hist.length>=2){
+          const prev=hist[hist.length-1];
+          const candidates=getAdj(v.roomId).filter(r=>r!==prev);
+          for(const nextRoom of candidates){
+            const nextRoomDef=getRoomDef(nextRoom);
+            if(!nextRoomDef)continue;
+            const unexplored=nextRoomDef.spots.filter(s=>!allVisKnown.has(`${nextRoom}:${s}`));
+            if(unexplored.length>0){target=nextRoom;reason='先回りB:次の部屋に未確認物陰';break;}
+          }
+        }
+      });
+    }
+  }
+
+  const maxPriority=diff===0?3:diff===1?6:8;
+
+  if(!target&&maxPriority>=1){
+    const dualHolder=aliveVis.find(v=>visHasItem(v,'kagi')&&visHasItem(v,'merry'));
+    if(dualHolder){
+      const candidates=[];
+      if(nakigaiRoom)candidates.push({roomId:nakigaiRoom,d:visDistTo(dualHolder,nakigaiRoom)});
+      if(exitRoom)candidates.push({roomId:exitRoom,d:visDistTo(dualHolder,exitRoom)});
+      if(candidates.length){candidates.sort((a,b)=>a.d-b.d);target=candidates[0].roomId;reason='優先1:鍵束+メリー両方所持';}
+    }
+  }
+  if(!target&&maxPriority>=2&&nakigaiRoom){
+    const merryHolder=aliveVis.find(v=>visHasItem(v,'merry'));
+    if(merryHolder&&anyVisKnows('nakigai')){target=nakigaiRoom;reason='優先2:メリー所持+亡骸訪問者既知';}
+  }
+  if(!target&&maxPriority>=3&&nakigaiRoom){
+    const merryHolder=aliveVis.find(v=>visHasItem(v,'merry'));
+    if(merryHolder&&(computeDistancesFrom(merryHolder.roomId)[nakigaiRoom]??999)<=3){
+      target=nakigaiRoom;reason='優先3:メリー所持+亡骸3部屋以内';
+    }
+  }
+  if(!target&&maxPriority>=4&&exitRoom){
+    const kagiHolder=aliveVis.find(v=>visHasItem(v,'kagi'));
+    if(kagiHolder&&anyVisKnows('exit')){target=exitRoom;reason='優先4:鍵束所持+出口両方既知';}
+  }
+  if(!target&&maxPriority>=5){
+    const kagiHolder=aliveVis.find(v=>visHasItem(v,'kagi'));
+    if(kagiHolder){target=kagiHolder.roomId;reason='優先5:鍵束所持';}
+  }
+  if(!target&&maxPriority>=6){
+    const studyRoom=Object.entries(GS.gm.chips).find(([,c])=>c&&c.type==='safe')?.[0]?.split(':')[0];
+    const safeKnownCount=aliveVis.reduce((max,v)=>{
+      const cnt=Object.entries(v.knownSpots||{}).filter(([key])=>{const c=GS.gm.chips[key];return c&&c.type==='safenum';}).length;
+      return Math.max(max,cnt);
+    },0);
+    if(studyRoom&&safeKnownCount>=2){
+      const nearVis=aliveVis.find(v=>(computeDistancesFrom(v.roomId)[studyRoom]??999)<=3);
+      if(nearVis){target=studyRoom;reason='優先6:鍵番号2つ以上+書斎3部屋以内';}
+    }
+  }
+  if(!target&&maxPriority>=7){
+    const hAdj=getAdj(hp.roomId);
+    const groupedRooms={};
+    aliveVis.forEach(v=>{groupedRooms[v.roomId]=(groupedRooms[v.roomId]||0)+1;});
+    const multiRoom=Object.entries(groupedRooms).find(([rid,cnt])=>cnt>=2||(rid!==hp.roomId&&hAdj.includes(rid)));
+    if(multiRoom){target=multiRoom[0];reason='優先7:複数同室または隣接';}
+  }
+  if(!target&&lowAlertVis.length){
+    let minD=999;let nearest=null;
+    lowAlertVis.forEach(v=>{const d=hDist[v.roomId]??999;if(d<minD){minD=d;nearest=v;}});
+    if(nearest){target=nearest.roomId;reason='優先7.5:討伐アイテム所持（弱点未特定）';}
+  }
+  if(!target){
+    const safeVis=aliveVis.filter(v=>!highAlertVis.includes(v));
+    const pool=safeVis.length?safeVis:aliveVis;
+    let minD=999;let nearest=null;
+    pool.forEach(v=>{const d=hDist[v.roomId]??999;if(d<minD){minD=d;nearest=v;}});
+    if(nearest){target=nearest.roomId;reason=safeVis.length<aliveVis.length?'優先8:最短距離（高警戒回避）':'優先8:最短距離の訪問者';}
+  }
+
+  if(GS.gm.no10Active){
+    const livingRoom=findLivingRoom();
+    const no6InHand=GS.gm.hHand.some(c=>c.no===6&&(GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo));
+    const no6InSet=GS.gm.hSet.some(c=>c.no===6);
+    if((no6InHand||no6InSet)&&livingRoom){
+      target=livingRoom;reason='NO.10中：NO.6発動のため居間最優先';
+    } else if(GS.gm.no10Strategy==='ambush'&&livingRoom){
+      const livingAdj=[livingRoom,...(getAdj(livingRoom)||[])];
+      const hasUnknown=r=>getRoomDef(r)?.spots.some(s=>!GS.gm.hKnow[`${r}:${s}`]);
+      target=livingAdj.find(r=>hasUnknown(r))||livingRoom;
+      reason='NO.10中：待ち伏せ戦略';
+    } else if(GS.gm.no10Strategy==='scout'){
+      const allRooms=new Set();
+      GS.mapLayout.forEach(tl=>{const t=TILES.find(x=>x.id===tl.tileId);if(t)t.rooms.forEach(r=>allRooms.add(r.id));});
+      const visitedRooms=new Set(Object.keys(GS.gm.hKnow).map(k=>k.split(':')[0]));
+      const unvisited=[...allRooms].filter(r=>!visitedRooms.has(r)&&r!==hp.roomId);
+      if(unvisited.length){
+        unvisited.sort((a,b)=>(hDist[a]??999)-(hDist[b]??999));
+        target=unvisited[0];reason='NO.10中：偽装探索戦略';
+      } else if(livingRoom){
+        target=livingRoom;reason='NO.10中：未訪問部屋なし→居間待ち伏せ';
+      }
+    }
+  }
+
+  GS.gm.hTarget={roomId:target,reason};
+}
+
+// BFS: 指定部屋から全部屋への最短距離を返す
+function computeDistancesFrom(startRoomId){
+  const dist={};dist[startRoomId]=0;
+  const queue=[startRoomId];
+  while(queue.length){
+    const cur=queue.shift();
+    (getAdj(cur)||[]).forEach(nb=>{
+      if(dist[nb]===undefined){dist[nb]=dist[cur]+1;queue.push(nb);}
+    });
+  }
+  return dist;
+}
+
+function getRoomFloor(roomId){
+  for(const tl of GS.mapLayout){
+    const t=TILES.find(x=>x.id===tl.tileId);
+    if(t&&t.rooms.some(r=>r.id===roomId))return tl.floor;
+  }
+  return null;
+}
+
+function buildAdjacency(){
+  GS.adj={};
+  // Initialize all rooms
+  TILES.forEach(t=>t.rooms.forEach(r=>{GS.adj[r.id]=[];}));
+
+  // Internal connections (connected tiles) - mapLayoutに含まれるタイルのみ
+  GS.mapLayout.forEach(tl=>{
+    const t=TILES.find(x=>x.id===tl.tileId);
+    if(!t||t.rooms.length<2)return;
+    const r0=t.rooms[0],r1=t.rooms[1];
+    addAdj(r0.id,r1.id);
+  });
+
+  // Stair connections - mapLayoutに含まれるタイルのみ
+  GS.mapLayout.forEach(tl=>{
+    const t=TILES.find(x=>x.id===tl.tileId);
+    if(!t)return;
+    t.rooms.forEach(r=>{if(r.stairTo)addAdj(r.id,r.stairTo);});
+  });
+
+  // Door-based connections between adjacent tiles on same floor
+  GS.mapLayout.forEach(tl=>{
+    const myTile=TILES.find(t=>t.id===tl.tileId);
+    if(!myTile)return;
+    // 各部屋ごとに扉を処理（タイル全体でまとめず、部屋単位で接続先を特定）
+    myTile.rooms.forEach(myRoom=>{
+      (myRoom.doors||[]).forEach(rawD=>{
+        const d=rotateDoor(rawD,tl.rotation);
+        const nc=tl.col+(d==='right'?1:d==='left'?-1:0);
+        const nr=tl.row+(d==='bottom'?1:d==='top'?-1:0);
+        const neighbor=GS.mapLayout.find(l=>l.col===nc&&l.row===nr&&l.floor===tl.floor);
+        if(!neighbor)return;
+        const nTile=TILES.find(t=>t.id===neighbor.tileId);
+        if(!nTile)return;
+        // 向かいの扉を持つ部屋を特定
+        const nRoom=nTile.rooms.find(r=>(r.doors||[]).map(dr=>rotateDoor(dr,neighbor.rotation)).includes(opp(d)));
+        if(nRoom)addAdj(myRoom.id,nRoom.id);
+      });
+    });
+  });
+}
+
+function addAdj(a,b){
+  if(!GS.adj[a])GS.adj[a]=[];
+  if(!GS.adj[b])GS.adj[b]=[];
+  if(!GS.adj[a].includes(b))GS.adj[a].push(b);
+  if(!GS.adj[b].includes(a))GS.adj[b].push(a);
+}
+
+function getAdj(roomId){
+  const base=GS.adj[roomId]||[];
+  // Filter sealed
+  if(!GS.gm.sealedConn)return base;
+  const s=GS.gm.sealedConn;
+  return base.filter(r=>{
+    if(s.fromRoomId===roomId&&s.toRoomId===r)return false;
+    if(s.fromRoomId===r&&s.toRoomId===roomId)return false;
+    return true;
+  });
+}
+
+function regenMap(){
+  if(GS.regenLeft<=0)return;
+  GS.regenLeft--;
+  document.getElementById('regen-count').textContent=GS.regenLeft;
+  if(GS.regenLeft<=0)document.getElementById('regen-btn').disabled=true;
+  generateMap();
+}
+
+function goStep3(){showS('s-setup3');}
+
+// ============================================================
+// MAP RENDER (setup preview & game)
+// ============================================================
+function renderFloorGrid(fl,isGame){
+  const tiles=GS.mapLayout.filter(l=>l.floor===fl.key);
+  if(!tiles.length)return'';
+
+  // col・rowの最小値を求めてオフセットとする
+  const minCol=Math.min(...tiles.map(t=>t.col));
+  const minRow=Math.min(...tiles.map(t=>t.row));
+  const maxCol=Math.max(...tiles.map(t=>t.col));
+  const maxRow=Math.max(...tiles.map(t=>t.row));
+  const cols=maxCol-minCol+1;
+  const rows=maxRow-minRow+1;
+
+  // CSS Gridでcols列・rows行のグリッドを作成
+  // 各タイルをgrid-column / grid-rowで正確に配置
+  // 空きマスは自動的に空白になる
+  const tileSize=120;// px
+  const gap=4;// px
+  const gridStyle=`display:grid;grid-template-columns:repeat(${cols},${tileSize}px);grid-template-rows:repeat(${rows},${tileSize}px);gap:${gap}px;`;
+
+  const tilesHTML=tiles.map(tl=>{
+    const gc=tl.col-minCol+1;
+    const gr=tl.row-minRow+1;
+    const inner=renderTileHTML(tl,isGame);
+    return inner.replace('<div class="tile','<div style="grid-column:'+gc+';grid-row:'+gr+'" class="tile');
+  }).join('');
+
+  return`<div class="floor-section">
+    <div class="floor-label">${fl.label}</div>
+    <div style="${gridStyle}">${tilesHTML}</div>
+  </div>`;
+}
+
+function renderMapPreview(containerId){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  const floors=[{key:'2F',label:'2 階'},{key:'1F',label:'1 階'},{key:'B1',label:'地 下'}];
+  el.innerHTML=floors.map(fl=>renderFloorGrid(fl,false)).join('');
+}
+
+// connectedタイルの内部仕切り方向を判定して除外し、外向きドアのみ返す
+function tileDoorsHTML(tileDef, rot){
+  const isConn = tileDef.rooms.length > 1;
+  const allDoors = new Set();
+
+  if(!isConn){
+    // シングル部屋：全ドアをそのまま描画
+    tileDef.rooms.forEach(r => (r.doors||[]).forEach(d => allDoors.add(rotateDoor(d, rot))));
+  } else {
+    const isLR = rot === 90 || rot === 270;
+    // rot=0基準でrooms[0]が上/左（小さい部屋）、rooms[1]が下/右（大きい部屋）
+    // rot=90/180のとき反転
+    const isFlip = rot === 90 || rot === 180;
+    const topOrLeftRoom  = isFlip ? tileDef.rooms[1] : tileDef.rooms[0];
+    const botOrRightRoom = isFlip ? tileDef.rooms[0] : tileDef.rooms[1];
+
+    tileDef.rooms.forEach(r => {
+      const isTopOrLeft = r === topOrLeftRoom;
+      (r.doors||[]).forEach(d => {
+        const rotated = rotateDoor(d, rot);
+        if(!isLR){
+          // 上下配置：上段のbottomと下段のtopは内部仕切り → 除外
+          if(isTopOrLeft && rotated === 'bottom') return;
+          if(!isTopOrLeft && rotated === 'top') return;
+        } else {
+          // 左右配置：左段のrightと右段のleftは内部仕切り → 除外
+          if(isTopOrLeft && rotated === 'right') return;
+          if(!isTopOrLeft && rotated === 'left') return;
+        }
+        allDoors.add(rotated);
+      });
+    });
+  }
+
+  return [...allDoors].map(d => {
+    const sealed = GS.gm.sealedConn && checkDoorSealed(tileDef, rot, d);
+    return '<div class="door-mark door-'+d+(sealed?' door-sealed':'')+'"></div>';
+  }).join('');
+}
+
+function renderTileHTML(tl, isGame){
+  const tileDef = TILES.find(t => t.id === tl.tileId);
+  if(!tileDef) return '';
+  const isConn = tileDef.rooms.length > 1;
+  const rot = tl.rotation || 0;
+  const sealedClass = GS.gm.sealedConn ? checkSealedTile(tileDef,rot) ? 'sealed-tile' : '' : '';
+  const doorsHTML = tileDoorsHTML(tileDef, rot);
+
+  if(isConn){
+    const isLR = rot === 90 || rot === 270;
+    const isFlip = rot === 90 || rot === 180;
+    // rot後の実際の配置に合わせて上/左・下/右を決定
+    const topOrLeftRoom  = isFlip ? tileDef.rooms[1] : tileDef.rooms[0];
+    const botOrRightRoom = isFlip ? tileDef.rooms[0] : tileDef.rooms[1];
+    const tokTL = isGame ? getTokensHTML(topOrLeftRoom.id) : '';
+    const tokBR = isGame ? getTokensHTML(botOrRightRoom.id) : '';
+
+    if(isLR){
+      const clickLR = isGame ? " onclick=\"showRoom('"+topOrLeftRoom.id+"','"+botOrRightRoom.id+"') \"" : '';
+      return '<div class="tile tile-w tile-h '+sealedClass+'"'+clickLR+'>'+
+        (tileDef.onmark?'<div class="onmark">怨</div>':'')+
+        doorsHTML+
+        '<div class="tile-conn-lr">'+
+          '<div class="room-left"><div class="room-name">'+topOrLeftRoom.name+'</div>'+(topOrLeftRoom.stairTo?'<div class="stair-mark">階</div>':'')+'<div class="tokens">'+tokTL+'</div></div>'+
+          '<div class="room-right"><div class="room-name">'+botOrRightRoom.name+'</div>'+(botOrRightRoom.stairTo?'<div class="stair-mark">階</div>':'')+'<div class="tokens">'+tokBR+'</div></div>'+
+        '</div>'+
+      '</div>';
+    } else {
+      const clickTB = isGame ? " onclick=\"showRoom('"+topOrLeftRoom.id+"','"+botOrRightRoom.id+"') \"" : '';
+      return '<div class="tile tile-w tile-h '+sealedClass+'"'+clickTB+'>'+
+        (tileDef.onmark?'<div class="onmark">怨</div>':'')+
+        doorsHTML+
+        '<div class="tile-conn-tb">'+
+          '<div class="room-top"><div class="room-name">'+topOrLeftRoom.name+'</div>'+(topOrLeftRoom.stairTo?'<div class="stair-mark">階</div>':'')+'<div class="tokens">'+tokTL+'</div></div>'+
+          '<div class="room-bottom"><div class="room-name">'+botOrRightRoom.name+'</div>'+(botOrRightRoom.stairTo?'<div class="stair-mark">階</div>':'')+'<div class="tokens">'+tokBR+'</div></div>'+
+        '</div>'+
+      '</div>';
+    }
+  } else {
+    const r = tileDef.rooms[0];
+    const tok = isGame ? getTokensHTML(r.id) : '';
+    const clickS = isGame ? " onclick=\"showRoom('"+r.id+"',null) \"" : '';
+    return '<div class="tile tile-w tile-h '+sealedClass+'"'+clickS+'>'+
+      (tileDef.onmark?'<div class="onmark">怨</div>':'')+
+      doorsHTML+
+      '<div class="room-single"><div class="room-name">'+r.name+'</div>'+(r.stairTo?'<div class="stair-mark">階</div>':'')+'<div class="tokens">'+tok+'</div></div>'+
+    '</div>';
+  }
+}
+
+function checkSealedTile(tileDef,rot){
+  if(!GS.gm.sealedConn)return false;
+  return tileDef.rooms.some(r=>r.id===GS.gm.sealedConn.fromRoomId||r.id===GS.gm.sealedConn.toRoomId);
+}
+function checkDoorSealed(tileDef,rot,effDir){
+  // Check if this door direction leads to a sealed connection
+  if(!GS.gm.sealedConn)return false;
+  const room=tileDef.rooms.find(r=>(r.doors||[]).map(d=>rotateDoor(d,rot)).includes(effDir));
+  if(!room)return false;
+  return room.id===GS.gm.sealedConn.fromRoomId||room.id===GS.gm.sealedConn.toRoomId;
+}
+
+function getTokensHTML(roomId){
+  const vis=GS.visitors.filter(v=>v.roomId===roomId&&!v.dead);
+  return vis.map(v=>{
+    const p=GS.players[v.playerId];
+    return`<div class="tok" style="background:${p.color}" title="${p.name}${v.hakobi?'(箱人)':''}"></div>`;
+  }).join('');
+}
+
+function toggleGameMap(){
+  GS.mapHidden=!GS.mapHidden;
+  renderGameMap();
+  saveGame();
+}
+
+function renderGameMap(){
+  const el=document.getElementById('g-map');
+  const btn=document.getElementById('map-toggle-btn');
+  if(btn)btn.textContent=GS.mapHidden?'マップ表示':'マップ非表示';
+  if(!el)return;
+  if(GS.mapHidden){el.style.display='none';return;}
+  el.style.display='block';
+  const floors=[{key:'2F',label:'2 階'},{key:'1F',label:'1 階'},{key:'B1',label:'地 下'}];
+  el.innerHTML=floors.map(fl=>renderFloorGrid(fl,true)).join('');
+}
+
+// ============================================================
+// SETUP STEP3: GM + HAKOONNA INIT
+// ============================================================
+function gmSetup(){
+  // Weakness
+  GS.gm.weakness=Math.floor(Math.random()*3);
+  // Safe nums
+  const nums=[];while(nums.length<3){const n=Math.floor(Math.random()*6)+1;if(!nums.includes(n))nums.push(n);}
+  GS.gm.safeNums=nums;
+  // Place chips
+  placeChips();
+  // Init chikara deck
+  initDeck();
+  document.getElementById('gm-result').innerHTML=`<div class="fs-sm c-green">✓ GM設定完了（詳細は非公開）</div>`;
+  document.getElementById('hako-setup-btn').disabled=false;
+}
+
+function getAllSpots(){
+  const spots=[];
+  GS.mapLayout.forEach(tl=>{
+    const tile=TILES.find(t=>t.id===tl.tileId);
+    if(!tile)return;
+    tile.rooms.forEach(r=>{
+      r.spots.forEach(s=>{
+        if(tile.hasSafe&&s==='書斎机の足元')return;
+        spots.push({roomId:r.id,roomName:r.name,spot:s,key:`${r.id}:${s}`,tileId:tl.tileId});
+      });
+    });
+  });
+  return spots;
+}
+
+function placeChips(){
+  GS.gm.chips={};
+  // Fixed: safe
+  GS.gm.chips['study:書斎机の足元']={type:'safe',name:'ダイヤル式金庫',revealed:false,taken:false};
+  const wNames=['白木の杭','錆びた鎖','ガソリン'];
+  const wrongNums=[1,2,3,4,5,6].filter(n=>!GS.gm.safeNums.includes(n));
+  const combatInfo=wNames.filter((_,i)=>i!==GS.gm.weakness);
+  const toPlace=[
+    {type:'exit',name:'秘密の出口',revealed:false,taken:false},
+    ...NOTE_NAMES.map(n=>({type:'note',name:`手記：${n}`,noteName:n,revealed:false,taken:false})),
+    ...wNames.map((n,i)=>({type:'combat',name:n,isWeakness:i===GS.gm.weakness,revealed:false,taken:false})),
+    ...combatInfo.map(n=>({type:'info',name:'討伐情報',infoTarget:n,revealed:false,taken:false})),
+    {type:'merry',name:'メリーさん人形',revealed:false,taken:false},
+    {type:'gofu',name:'怪しい護符',revealed:false,taken:false},
+    {type:'shoukaki',name:'消火器',revealed:false,taken:false},
+    ...wrongNums.map(n=>({type:'safenum',name:`鍵番号チップ「${n}」`,num:n,revealed:false,taken:false})),
+  ];
+  const spots=getAllSpots();
+  const shuffled=[...spots].sort(()=>Math.random()-.5);
+  toPlace.forEach((chip,i)=>{if(i<shuffled.length)GS.gm.chips[shuffled[i].key]=chip;});
+}
+
+function initDeck(){
+  let deck=CHIKARA.map(c=>({...c}));
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  const draw3=deck.splice(0,3);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  GS.gm.deck=[...deck,{id:'zetsubo',name:'ゼツボウノジカン',special:true}];
+  // 最初の1枚：優先度順で選択（同率はランダム）
+  // NO.9,7 > NO.8,3,4 > NO.2,10 > NO.1,6,5
+  const priority={9:4,7:4,8:3,3:3,4:3,2:2,10:2,1:1,6:1,5:1};
+  const maxPri=Math.max(...draw3.map(c=>priority[c.no]||0));
+  const candidates=draw3.filter(c=>(priority[c.no]||0)===maxPri);
+  const picked=candidates[Math.floor(Math.random()*candidates.length)];
+  picked.firstCard=true;// 最初の1枚フラグ
+  GS.gm.hHand=[{...picked}];
+  draw3.filter(c=>c!==picked).forEach(c=>GS.gm.deck.unshift({...c}));
+  GS.gm.hSet=[];
+}
+
+function hakoonnaSetup(){
+  const dist=computeDistances('hall1f');
+
+  // ① 亡骸の配置：hall1f以外の全スポットを対象に重み付き選択
+  const allSpots=getAllSpots();
+  // 空きスポット（チップなし）を1か所見つけておく
+  const emptySpot=allSpots.find(s=>!GS.gm.chips[s.key]);
+  // hall1fを除いた全スポットを候補に
+  const nakigaiCandidates=allSpots.filter(s=>s.roomId!=='hall1f');
+  // 重み付き選択：距離スコア＋大きめのランダム性で全部屋に分散（部屋ボーナスなし）
+  function nakigaiScore(s){
+    const score=dist[s.roomId]||0;
+    return score+Math.random()*4;
+  }
+  nakigaiCandidates.sort((a,b)=>nakigaiScore(b)-nakigaiScore(a));
+  const topN=Math.max(1,Math.floor(nakigaiCandidates.length*0.7));
+  const nakigaiPool=nakigaiCandidates.slice(0,topN);
+  const nakigai=nakigaiPool[Math.floor(Math.random()*nakigaiPool.length)];
+
+
+  if(nakigai){
+    // 選んだスポットにチップがある場合、空きスポットへ移動してから亡骸を置く
+    if(GS.gm.chips[nakigai.key]&&emptySpot){
+      GS.gm.chips[emptySpot.key]={...GS.gm.chips[nakigai.key]};
+    }
+    GS.gm.chips[nakigai.key]={type:'nakigai',name:'亡骸',revealed:false,taken:false};
+  }
+
+  // Onmark rooms
+  const onmarkTiles=TILES.filter(t=>t.onmark&&GS.mapLayout.find(l=>l.tileId===t.id));
+  const onmarkRooms=[];
+  onmarkTiles.forEach(t=>{
+    if(t.rooms.length===1){onmarkRooms.push(t.rooms[0]);}// 単独部屋タイルはそのまま
+    else{t.rooms.forEach(r=>{if(r.onmark)onmarkRooms.push(r);});}// connectedタイルはr.onmarkのみ
+  });
+
+  // Pick initial room: 70% closer, 30% farther
+  onmarkRooms.sort((a,b)=>(dist[a.id]||99)-(dist[b.id]||99));
+  let initRoom;
+  if(Math.random()<0.7)initRoom=onmarkRooms[0];
+  else initRoom=onmarkRooms[onmarkRooms.length-1]||onmarkRooms[0];
+  if(!initRoom)initRoom=onmarkRooms[0];
+
+  // Pick spot in that room
+  const roomSpots=initRoom.spots.filter(s=>`${initRoom.id}:${s}`!==nakigai?.key);
+  const initSpot=roomSpots[Math.floor(Math.random()*roomSpots.length)]||initRoom.spots[0];
+
+  GS.gm.hPos={roomId:initRoom.id,spot:initSpot,revealed:false};
+  // Hakoonna sees all chips in starting room
+  updateHKnow(initRoom.id);
+
+  // 全知モード：全チップ・全訪問者所持情報を初期から把握
+  if(GS.diff===4){
+    const allS=getAllSpots();
+    allS.forEach(s=>{
+      const c=GS.gm.chips[s.key];
+      if(c)GS.gm.hKnow[s.key]={...c};
+    });
+    GS.visitors.forEach((v,pid)=>{
+      const types=[];
+      (v.items||[]).forEach(it=>types.push(it));
+      (v.chips||[]).forEach(c=>types.push(c.type));
+      if(types.length)GS.gm.hKnowItems[pid]=types;
+    });
+  }
+
+  document.getElementById('hako-result').innerHTML=`
+    <div class="fs-sm c-green">✓ 箱女の初期配置が決定しました</div>
+    <div class="fs-xs c-muted mt-sm">詳細は非公開（訪問者には見えません）</div>`;
+  document.getElementById('start-btn').disabled=false;
+}
+
+function computeDistances(startRoomId){
+  const dist={};const queue=[startRoomId];dist[startRoomId]=0;
+  while(queue.length){
+    const cur=queue.shift();
+    (GS.adj[cur]||[]).forEach(nb=>{if(dist[nb]===undefined){dist[nb]=dist[cur]+1;queue.push(nb);}});
+  }
+  return dist;
+}
+
+function updateHKnow(roomId){
+  const room=getRoomDef(roomId);if(!room)return;
+  room.spots.forEach(s=>{
+    const key=`${roomId}:${s}`;
+    if(GS.gm.chips[key])GS.gm.hKnow[key]={...GS.gm.chips[key]};
+    else GS.gm.hKnow[key]={type:'empty',name:'空'};
+  });
+}
+
+function getRoomDef(roomId){
+  for(const t of TILES){const r=t.rooms.find(r=>r.id===roomId);if(r)return r;}return null;
+}
+function getTileByRoom(roomId){
+  return TILES.find(t=>t.rooms.some(r=>r.id===roomId));
+}
+function getFloorByRoom(roomId){
+  const tile=getTileByRoom(roomId);if(!tile)return'1F';
+  const tl=GS.mapLayout.find(l=>l.tileId===tile.id);
+  return tl?tl.floor:'1F';
+}
+function getRoomName(roomId){return VALID_ROOMS[roomId]||roomId;}
+
+// ============================================================
+// GAME START
+// ============================================================
+function startGame(){
+  GS.visitors=GS.players.map(p=>({
+    playerId:p.id,roomId:'hall1f',
+    items:[p.item],chips:[],dead:false,hakobi:false,
+    hakobiOrder:-1,cursed:false,suzuReady:false,choushinki_used:false,roomHistory:[],
+    knownSpots:{}
+  }));
+  if(GS.diff===4){
+    GS.visitors.forEach((v,pid)=>{GS.gm.hKnowItems[pid]=[...v.items];});
+  }
+  GS.curP=0;GS.phase='visitor';
+  GS.gameActive=true;GS.mapHidden=false;
+  GS.gm.htCount=0;GS.gm.tokenCount=0;GS.gm._pendingHTime=false;
+  GS.gm.actedThisTurn=false;GS.gm.tokenStackedThisTurn=false;
+  GS.gm.no3Last=false;GS.gm.sealedConn=null;GS.gm.no6Forced=false;
+  GS.gm.hKnowInfoTargets={};
+  GS.log=[];_debugLog.length=0;
+  addLog('館の扉が閉まった… 逃げ場はない。','hako');
+  showS('s-game');
+  BGM.switchTo('visitor', 500, 1000);
+  SE.startAmb('vis');
+  renderGameMap();renderUI();
+  saveGame();
+  _showTokenDialog();
+}
+
+// ============================================================
+// GAME UI
+// ============================================================
+function renderUI(){renderTurnInd();renderPStatus();renderInfoCards();renderActionArea();renderLog();renderDebugPanel();}
+
+function renderTurnInd(){
+  const ni=document.getElementById('turn-ind');
+  const tn=document.getElementById('turn-name');
+  const tt=document.getElementById('turn-type');
+  if(GS.phase==='hakoonna_time'){
+    ni.style.background='linear-gradient(135deg,var(--red2),#3d0000)';ni.style.borderColor='var(--red)';
+    tn.textContent='箱女の時間';tn.style.color='var(--red3)';tt.textContent='館の主が動き始める…';
+  } else if(GS.phase==='hakobi_action'){
+    ni.style.background='linear-gradient(135deg,#2d0000,#1a0000)';ni.style.borderColor='var(--red2)';
+    tn.textContent='箱人の行動';tn.style.color='var(--red3)';tt.textContent='';
+  } else {
+    ni.style.background='';ni.style.borderColor='';
+    const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];
+    tn.textContent=p?.name||'';tn.style.color=p?.color||'var(--text)';
+    let t=v?.hakobi?'箱人として（箱女の時間のみ行動）':'訪問者として行動中';
+    if(v?.cursed)t+=' ⚠メリーさんの呪い（トークンを2個積む必要あり）';
+    tt.textContent=t;
+  }
+  document.getElementById('b-notes').textContent=`手記 ${GS.gm.pubNotes.length}/10`;
+  document.getElementById('b-htime').textContent=`箱女の時間 ${GS.gm.htCount}回`;
+  document.getElementById('b-chikara-hand').textContent=`チカラ（手札：${GS.gm.hHand.length}枚）`;
+  document.getElementById('b-chikara-set').textContent=`チカラ（セット中：${GS.gm.hSet.length}枚）`;
+  const hi=GS.gm.hItem;
+  const hiBadge=document.getElementById('b-hakoitem');
+  hiBadge.style.display=hi?'inline-block':'none';
+}
+
+function renderPStatus(){
+  document.getElementById('p-status').innerHTML=GS.visitors.map(v=>{
+    const p=GS.players[v.playerId];
+    // 箱人の位置は他プレイヤーに非公開
+    const rn=v.hakobi?'？？？':getRoomName(v.roomId);
+    const st=v.dead&&!v.hakobi?'死亡':v.hakobi?'箱人':v.cursed?'呪縛中':'生存';
+    const isActiveTurn=GS.phase==='visitor'&&v.playerId===GS.curP;
+    const cursedActive=v.cursed&&isActiveTurn;
+    return`<div class="ps-item ${v.dead&&!v.hakobi?'dead':''} ${v.hakobi?'hakobi':''} ${v.cursed?'cursed':''} ${isActiveTurn?'active-turn':''} ${cursedActive?'cursed-active':''}">
+      <div class="ps-dot" style="background:${p.color}"></div>
+      <div><div style="font-weight:700;font-size:.88rem">${p.name}</div><div class="ps-loc">${rn}／${st}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderInfoCards(){
+  document.getElementById('i-notes').textContent=`${GS.gm.pubNotes.length}/10`;
+  document.getElementById('i-sealed').textContent=GS.gm.sealedConn?`${getRoomName(GS.gm.sealedConn.fromRoomId)}と${getRoomName(GS.gm.sealedConn.toRoomId)}を繋ぐ扉`:'なし';
+}
+
+function renderActionArea(){
+  const area=document.getElementById('action-area');
+  if(!area)return;
+  if(GS.phase==='hakoonna_time'){
+    area.innerHTML=`
+      <div style="background:linear-gradient(135deg,var(--red2),#3d0000);border:1px solid var(--red);padding:.6rem;text-align:center;margin-bottom:.6rem">
+        <div style="font-family:'Shippori Mincho',serif;font-size:1rem;letter-spacing:.2em">— 箱女の時間 —</div>
+      </div>
+      <div class="a-grid">
+        <button class="a-btn red full" onclick="execHakoonnaTime()">箱女の行動を実行する</button>
+      </div>`;
+    return;
+  }
+  if(GS.phase==='hakobi_action'){
+    renderHakobiPhase();return;
+  }
+  const v=GS.visitors[GS.curP];
+  const p=GS.players[GS.curP];
+  if(!v||v.hakobi){area.innerHTML=`<div class="fs-sm c-muted" style="text-align:center;padding:.8rem">箱人は箱女の時間にのみ行動できます</div><button class="a-btn full" onclick="nextTurn()">次のプレイヤーへ</button>`;return;}
+  if(v.dead){area.innerHTML=`<button class="a-btn full" onclick="nextTurn()">次のプレイヤーへ</button>`;return;}
+
+  const mainLocked=GS.gm.actedThisTurn&&!GS.debugMode;
+
+  if(GS.gm.no6Forced&&!mainLocked){
+    area.innerHTML=`
+      <div class="card" style="padding:.65rem">
+        <div class="card-ttl" style="font-size:1rem;color:${p.color};font-weight:700;letter-spacing:.15em">${p.name}のターン</div>
+        <div class="fs-sm" style="color:var(--red3);margin-bottom:.5rem">⚠ 箱女のチカラ「ココヲアケテ」により「物陰を覗く」が強制されています</div>
+        <div class="a-grid">
+          <button class="a-btn full red" onclick="actPeek()">物陰を覗き込む（強制）</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const statusBanner=GS.debugMode
+    ?`<div class="fs-xs c-gold" style="margin-bottom:.45rem">🔧 デバッグモード中：1ターンに何度でもメイン行動が可能（累積トークン ${GS.gm.tokenCount}/5）</div>`
+    :GS.gm.actedThisTurn
+      ?`<div class="fs-xs c-green" style="margin-bottom:.45rem">✓ メイン行動完了（アイテム受け渡し・情報共有のあと「ターン終了」を押してください）</div>`
+      :`<div class="fs-xs c-muted" style="margin-bottom:.45rem">メイン行動（移動・覗く・アイテム使用）から1つ実行できます（累積トークン ${GS.gm.tokenCount}/5）</div>`;
+
+  const moveDis=mainLocked?'disabled':'';
+  const peekDis=(mainLocked||GS.gm.no10Active)?'disabled':'';
+  const itemDis=(mainLocked||GS.gm.no10Active)?'disabled':'';
+  const endBtnClass=GS.gm.actedThisTurn?'a-btn full red':'a-btn full';
+  const endBtnLabel=GS.gm.actedThisTurn?'ターン終了（次の手番へ）':'ターン終了';
+
+  area.innerHTML=`
+    <div class="card" style="padding:.65rem">
+      <div class="card-ttl" style="font-size:1rem;color:${p.color};font-weight:700;letter-spacing:.15em">${p.name}のターン</div>
+      ${statusBanner}
+      <div class="a-grid">
+        <button class="a-btn" ${moveDis} onclick="actMove()">部屋を移動する${mainLocked?'（済）':''}</button>
+        <button class="a-btn" ${peekDis} onclick="actPeek()">物陰を覗き込む${GS.gm.no10Active?'（封印中）':mainLocked?'（済）':''}</button>
+        <button class="a-btn" ${itemDis} onclick="actItem()">アイテムを使う${GS.gm.no10Active?'（封印中）':mainLocked?'（済）':''}</button>
+        <button class="a-btn" onclick="actGiveItem()">アイテムを渡す</button>
+        <button class="a-btn" onclick="actShareAloud()">口頭で情報を共有する</button>
+        <button class="a-btn" onclick="showPrivate()">所持品を確認する</button>
+        <button class="${endBtnClass}" onclick="actPass()">${endBtnLabel}</button>
+      </div>
+    </div>`;
+}
+
+function renderLog(){
+  const entries=GS.log.slice(-60).reverse();
+  document.getElementById('game-log').innerHTML=entries.map(e=>{
+    return`<div class="le ${e.t||''}">${e.m}</div>`;
+  }).join('');
+}
+function addLog(m,t=''){
+  // ⑥ 口頭共有・同室共有はログに残さない
+  if(t==='share_skip')return;
+  GS.log.push({m,t});renderLog();
+}
+
+// ============================================================
+// DEBUG PANEL
+// ============================================================
+const _debugLog=[];// {m, t} デバッグ専用ログ
+
+function addDebugLog(m){
+  _debugLog.push({m, t: Date.now()});
+  if(_debugLog.length>50) _debugLog.shift();
+  renderDebugPanel();
+}
+
+function renderDebugPanel(){
+  const panel=document.getElementById('debug-panel');
+  if(!panel) return;
+  if(!GS.debugMode){ panel.style.display='none'; return; }
+  panel.style.display='block';
+
+  const posEl=document.getElementById('dbg-pos');
+  const room=GS.gm.hPos.roomId ? getRoomName(GS.gm.hPos.roomId) : '不明';
+  const spot=GS.gm.hPos.spot || '（物陰なし）';
+  const tgt=GS.gm.hTarget?.roomId ? `${getRoomName(GS.gm.hTarget.roomId)}（${GS.gm.hTarget.reason}）` : 'なし';
+  posEl.innerHTML=`
+    <span style="color:var(--text3)">📍 位置：</span><span style="color:#f8c8c8">${room}　${spot}</span><br>
+    <span style="color:var(--text3)">🎯 目標：</span><span style="color:#e8d5b7">${tgt}</span>`;
+
+  const chiEl=document.getElementById('dbg-chikara');
+  const hand=GS.gm.hHand.map(c=>`${c.no}.${c.name}`).join('、') || 'なし';
+  const set=GS.gm.hSet.map(c=>`${c.no}.${c.name}`).join('、') || 'なし';
+  const hi=GS.gm.hItem ? GS.gm.hItem.name : 'なし';
+  chiEl.innerHTML=`
+    <span style="color:var(--text3)">🃏 手札：</span><span style="color:#ffd8a8">${hand}</span><br>
+    <span style="color:var(--text3)">🔒 セット：</span><span style="color:#a8d8ff">${set}</span><br>
+    <span style="color:var(--text3)">👜 奪取品：</span><span>${hi}</span> ／ <span style="color:var(--text3)">扉連続制限：</span><span>${GS.gm.no3Last?'ON':'OFF'}</span>`;
+
+  const logEl=document.getElementById('dbg-log');
+  logEl.innerHTML=_debugLog.slice().reverse().map(e=>`<div style="color:var(--text3)">${e.m}</div>`).join('');
+}
+
+// ============================================================
+// INTERRUPT CHECK (called at start of each visitor turn)
+// ============================================================
+function checkInterrupts(){
+  const v=GS.visitors[GS.curP];if(!v||v.dead)return false;
+  const p=GS.players[GS.curP];
+  const diffFactor=[0.5,0.75,0.9,1.0][Math.min(3,GS.diff||0)];
+  for(const c of GS.gm.hSet){
+    if(c.timing!=='interrupt')continue;
+    if(GS.gm.pubNotes.length<(c.nr||0)&&!c.firstCard&&!c.zetsubo)continue;
+    const prob=calcInterruptProb(c,v)*diffFactor;
+    if(Math.random()>prob)continue;
+    if(c.no===6)return triggerNo6(v,p);
+    if(c.no===8)return triggerNo8(v,p,c);
+    if(c.no===10)return triggerNo10(v,p,c);
+  }
+  return false;
+}
+
+function checkNo7Interrupt(chip,isItem){
+  const no7=GS.gm.hSet.find(c=>c.no===7);
+  if(!no7)return false;
+  if(GS.gm.pubNotes.length<(no7.nr||0)&&!no7.firstCard&&!no7.zetsubo)return false;
+
+  const v=GS.visitors[GS.curP];
+  const p=GS.players[GS.curP];
+  const itemName=chip.name||'不明なアイテム';
+
+  const alreadyHasStolen=!!GS.gm.hItem;
+  const isKagi=chip.type==='kagi';
+  const isMerry=chip.type==='merry';
+  const merryKnown=Object.values(GS.gm.hKnow).some(c=>c&&c.type==='merry');
+  const isImportant=isKagi||(isMerry&&merryKnown);
+
+  let prob=0;
+  if(isImportant)prob=1.0;
+  else if(alreadyHasStolen){
+    const stolenIsImportant=GS.gm.hItem&&(GS.gm.hItem.type==='kagi'||GS.gm.hItem.isWeakness||(GS.gm.hItem.type==='merry'&&merryKnown));
+    prob=stolenIsImportant?0:0.5;
+  } else {
+    prob=0.8;
+  }
+  if(Math.random()>prob)return false;
+
+  // 既存の奪取アイテムがあれば返却（初期アイテム/チップを区別）
+  if(GS.gm.hItem){
+    const prev=GS.gm.hItem;
+    const pid=v.playerId;
+    if(prev._isInitialItem&&prev.id){
+      v.items.push(prev.id);
+    } else {
+      const cleanChip={...prev};
+      delete cleanChip._isInitialItem;
+      delete cleanChip._ownedBy;
+      v.chips.push(cleanChip);
+      if(!GS.gm.hKnowItems[pid])GS.gm.hKnowItems[pid]=[];
+      if(cleanChip.type&&!GS.gm.hKnowItems[pid].includes(cleanChip.type)){
+        GS.gm.hKnowItems[pid].push(cleanChip.type);
+      }
+    }
+    addLog(`箱女が持っていた何かが${p.name}の手に戻った`,'hako');
+  }
+
+  GS.gm.hItem={...chip,_isInitialItem:!!isItem,_ownedBy:v.playerId};
+  const pid2=v.playerId;
+  if(GS.gm.hKnowItems[pid2]){
+    const targetType=isItem?chip.id:chip.type;
+    GS.gm.hKnowItems[pid2]=GS.gm.hKnowItems[pid2].filter(t=>t!==targetType);
+  }
+  const no7i=GS.gm.hSet.findIndex(c=>c.no===7);
+  if(no7i>=0){const cc=GS.gm.hSet.splice(no7i,1)[0];GS.gm.hHand.push(cc);}
+  if(isItem){
+    v.items=v.items.filter(i=>i!==chip.id);
+  } else {
+    const idx=v.chips.findLastIndex(c=>c.type===chip.type&&c.name===chip.name);
+    if(idx>=0)v.chips.splice(idx,1);
+  }
+  addDebugLog(`⚡ チカラ使用：NO.7 ソノコガホシイ → ${p.name}の「${itemName}」を奪取`);
+  openModal('── 何かが奪われた ──',`
+    <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem">ふっと、手の中のものが消えた…</div>
+    <div class="fs-sm" style="margin-bottom:.8rem">「<span class="c-gold">${itemName}</span>」が奪われた。</div>
+    <button class="btn btn-sm" onclick="closeModal()">閉じる</button>`);
+  addLog(`${p.name}の何かが奪われた`,'hako');
+  saveGame();
+  return true;
+}
+
+function calcInterruptProb(c,v){
+  const hp=GS.gm.hPos;
+  if(c.no===6){
+    const inHakoonaRoom=v.roomId===hp.roomId;
+    const inHakobiRoom=GS.gm.hakobitoPlacements.some(hb=>hb.roomId===v.roomId);
+    if(inHakoonaRoom||inHakobiRoom)return 1.0;
+    const allSpots=getAllSpots().filter(s=>s.roomId===v.roomId);
+    const allChecked=allSpots.length>0&&allSpots.every(s=>GS.visitors.some(vi=>vi.knownSpots&&vi.knownSpots[s.key]));
+    if(allChecked)return 0.8;
+    return 0.35;
+  }
+  if(c.no===7)return 0;
+  if(c.no===8){
+    if(GS.visitors.some(vi=>vi.cursed))return 0;
+    if(GS.gm.no8JustUsed)return 0;
+    const merryKnown=GS.visitors.some(vi=>!vi.dead&&!vi.hakobi&&_hakoKnowsVisItem(vi,'merry'));
+    if(merryKnown)return 1.0;
+    return 0.7;
+  }
+  if(c.no===10){
+    if(GS.gm.no10Used)return 0;
+    const livingRoom=findLivingRoom();
+    if(!livingRoom)return 0;
+    const aliveVis=GS.visitors.filter(vi=>!vi.dead&&!vi.hakobi);
+    if(!aliveVis.length)return 0;
+    const minDistToLiving=Math.min(...aliveVis.map(vi=>computeDistances(vi.roomId)[livingRoom]??99));
+    const distToExit=getMinDistToType(v.roomId,'exit');
+    const distToNaka=getMinDistToType(v.roomId,'nakigai');
+    const distToSafe=computeDistances(v.roomId)['study']??99;
+    if(distToExit<=2||distToNaka<=2||distToSafe<=2)return 0.7;
+    if(minDistToLiving>=4)return 1.0;
+    if(minDistToLiving>=3)return 0.8;
+    return 0.2;
+  }
+  return 0;
+}
+
+function getMinDistToType(fromRoomId,chipType){
+  const dist=computeDistances(fromRoomId);
+  let min=99;
+  Object.entries(GS.gm.chips).forEach(([key,c])=>{
+    if(c.type===chipType&&!c.taken){
+      const roomId=key.split(':')[0];
+      if((dist[roomId]??99)<min)min=dist[roomId]??99;
+    }
+  });
+  return min;
+}
+
+function findLivingRoom(){
+  for(const t of TILES){if(t.isLiving){return t.rooms[0].id;}}return null;
+}
+
+function triggerNo6(v,p){
+  addLog(`箱女がチカラ「ココヲアケテ」を発動！${p.name}の行動が「物陰を覗く」に強制される`,'hako');
+  addDebugLog(`⚡ チカラ使用：NO.6 ココヲアケテ → ${p.name}に発動`);
+  const i=GS.gm.hSet.findIndex(c=>c.no===6);if(i>=0){const cc=GS.gm.hSet.splice(i,1)[0];GS.gm.hHand.push(cc);}
+  GS.gm.no6Forced=true;
+  renderActionArea();
+  saveGame();
+  return true;
+}
+
+function triggerNo8(v,p,c){
+  const merryHolder=GS.visitors.find(vi=>!vi.dead&&vi.chips.some(ch=>ch.type==='merry'));
+  if(!merryHolder)return false;
+  const merryPlayer=GS.players[merryHolder.playerId];
+  addLog(`箱女がチカラ「ワタシメリーサン」を発動！${merryPlayer.name}はメリーさんの呪いを受けた`,'hako');
+  addDebugLog(`⚡ チカラ使用：NO.8 ワタシメリーサン → ${merryPlayer.name}に発動`);
+  addLog(`⚠ ${merryPlayer.name}は以降の手番で物音トークンを2個積む必要がある（呪い解除不可）`,'danger');
+  merryHolder.cursed=true;
+  SE.play('merry');
+  GS.gm.no8JustUsed=true;
+  const ci=GS.gm.hSet.findIndex(ch=>ch.no===8);
+  if(ci>=0){const cc=GS.gm.hSet.splice(ci,1)[0];GS.gm.hHand.push(cc);}
+  renderUI();
+  saveGame();
+  return true;
+}
+
+function triggerNo10(v,p,c){
+  if(GS.gm.no10Used)return false;
+  GS.gm.no10Used=true;GS.gm.no10Active=true;
+  GS.gm.no10Strategy=Math.random()<0.7?'ambush':'scout';
+  addLog(`箱女がチカラ「デンワガナル」を発動！全訪問者はリビングへの最短移動のみ可能`,'hako');
+  addDebugLog(`⚡ チカラ使用：NO.10 デンワガナル（戦略：${GS.gm.no10Strategy}）`);
+  SE.startDenwa();
+  renderUI();
+  saveGame();
+  return false;
+}
+
+// ============================================================
+// VISITOR ACTIONS
+// ============================================================
+function actMove(){
+  const v=GS.visitors[GS.curP];
+  const p=GS.players[GS.curP];
+  let adj=getAdj(v.roomId);
+
+  // NO.10 active: only toward living room
+  if(GS.gm.no10Active){
+    const living=findLivingRoom();
+    if(living&&v.roomId!==living){
+      const dist=computeDistances(v.roomId);
+      // Find adjacent room closest to living
+      adj=adj.filter(r=>{
+        const d1=computeDistances(r)[living]??99;
+        const d0=dist[living]??99;
+        return d1<d0;
+      });
+      if(adj.length===0)adj=getAdj(v.roomId).slice(0,1);
+    }
+  }
+
+  openModal('移動先を選択',`
+    <div class="spot-list">
+      ${adj.length===0?'<div class="fs-sm c-muted">移動できる部屋がありません</div>':
+      adj.map(rid=>`<div class="spot-item has" onclick="doMove('${rid}');closeModal()">
+        <span class="spot-name">${getRoomName(rid)}</span>
+        <span class="spot-st">${getFloorByRoom(rid)}</span>
+      </div>`).join('')}
+    </div>`);
+}
+
+function doMove(roomId){
+  const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];
+  if(!v.roomHistory)v.roomHistory=[];
+  v.roomHistory.push(v.roomId);
+  if(v.roomHistory.length>3)v.roomHistory.shift();
+  v.roomId=roomId;
+  GS.gm.actedThisTurn=true;
+  addLog(`${p.name}が「${getRoomName(roomId)}」へ移動`,'imp');
+  const tile=getTileByRoom(roomId);
+  if(GS.gm.no10Active&&tile?.isLiving){
+    GS.gm.no10Active=false;
+    addLog('「デンワガナル」の効果が終了した','hako');
+    SE.stopDenwa();
+    if(GS.phase==='visitor')BGM.play('visitor');
+    else if(GS.phase==='hakoonna_time')BGM.play('hakoonna');
+  }
+  GS.gm.hPos.revealed=false;
+  renderGameMap();renderUI();checkWin();saveGame();
+}
+
+function actPeek(){
+  const v=GS.visitors[GS.curP];
+  const room=getRoomDef(v.roomId);
+  const spots=room?.spots||[];
+  openModal(`「${getRoomName(v.roomId)}」の物陰を覗く`,`
+    <div class="fs-xs c-muted" style="margin-bottom:.6rem">覗く物陰を選んでください</div>
+    <div class="spot-list">
+      ${spots.map(s=>`<div class="spot-item" onclick="closeModal();doPeek('${v.roomId}','${s}')">
+        <span class="spot-name">${s}</span>
+      </div>`).join('')}
+    </div>`);
+}
+
+function doPeek(roomId,spot){
+  const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];
+  const key=`${roomId}:${spot}`;
+  GS.gm.no6Forced=false;
+  GS.gm.actedThisTurn=true;
+  addLog(`${p.name}が「${spot}」を覗き込んだ`,'imp');
+  saveGame();
+
+  const hp=GS.gm.hPos;
+  const isHakoonna=hp.roomId===roomId&&hp.spot===spot;
+  const hb=GS.gm.hakobitoPlacements.find(h=>h.roomId===roomId&&h.spot===spot);
+  const important=isImportantSpot(key);
+  const deathCertain=isHakoonna||!!hb;
+  const prob=deathCertain?1.0:important?0.8:0.3;
+
+  withDarknessPause(prob,()=>{
+    if(isHakoonna){
+      const fearFlavor=PEEK_HAKOONNA_FLAVORS[Math.floor(Math.random()*PEEK_HAKOONNA_FLAVORS.length)];
+      SE.play('doon');
+      openModal('── 箱女がいた ──',`
+        <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem">${fearFlavor}</div>
+        <button class="btn btn-sm" onclick="closeModal();killVisitor(${GS.curP},'箱女がいた！','peek');renderGameMap();renderUI();saveGame();">続ける</button>`,true);
+      return;
+    }
+    if(hb){
+      const fearFlavor=PEEK_HAKOBI_FLAVORS[Math.floor(Math.random()*PEEK_HAKOBI_FLAVORS.length)];
+      SE.play('doon');
+      openModal('── 箱人がいた ──',`
+        <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem">${fearFlavor}</div>
+        <button class="btn btn-sm" onclick="closeModal();killVisitor(${GS.curP},'箱人がいた！','hakobi');renderGameMap();renderUI();saveGame();">続ける</button>`,true);
+      return;
+    }
+
+    const chip=GS.gm.chips[key];
+    if(!chip||chip.taken){
+      v.knownSpots[key]=true;
+      const flavor=EMPTY_FLAVORS[Math.floor(Math.random()*EMPTY_FLAVORS.length)];
+      const prefix=getSpotPrefix(spot);
+      saveGame();
+      openModal('物陰を覗いた',`
+        <div class="fs-sm" style="margin-bottom:.8rem;font-style:italic;color:var(--text3)">${prefix}${flavor}</div>
+        <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();saveGame()">閉じる</button>`);
+      return;
+    }
+    v.knownSpots[key]=true;
+
+    if(chip.type==='note'){
+      GS.gm.pubNotes.push(chip.noteName);chip.revealed=true;chip.taken=true;
+      addLog(`${p.name}が手記を発見した【${chip.noteName}】`,'imp');
+      saveGame();
+      openModal('手記を発見！',`
+        <div class="fs-sm" style="margin-bottom:.6rem">全員に公開される情報です</div>
+        <div class="fs-sm" style="margin-bottom:.4rem">箱女の能力が書かれた手記を発見した。</div>
+        <div class="fs-sm c-gold" style="margin-bottom:.8rem">能力名：【${chip.noteName}】</div>
+        <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();checkWin();saveGame()">閉じる</button>`);
+      return;
+    }
+    if(chip.type==='safe'){
+      saveGame();
+      openSafeModal(v,p);return;
+    }
+    if(chip.type==='exit'){
+      const hasKey=v.chips.some(c=>c.type==='kagi');
+      if(hasKey){
+        const wait=2000+Math.random()*2000;
+        openModal('秘密の出口を発見',`<div class="fs-sm" style="margin-bottom:.8rem;font-style:italic;color:var(--text3)">鍵束が、震える手の中で輝いた…</div>`,true);
+        setTimeout(()=>{closeModal();addLog(`${p.name}が鍵束を持って秘密の出口を発見！脱出成功！`,'ok');triggerVictory('visitors','escape');},wait);
+        return;
+      }
+      saveGame();
+      openModal('秘密の出口を発見',`
+        <div class="fs-sm" style="margin-bottom:.8rem">秘密の出口を発見した。しかし<span class="c-red">鍵束がない</span>ため脱出できない。</div>
+        <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();saveGame()">閉じる</button>`);
+      return;
+    }
+    if(chip.type==='nakigai'){
+      const hasMerry=v.chips.some(c=>c.type==='merry');
+      if(hasMerry){
+        const wait=2000+Math.random()*2000;
+        openModal('亡骸を発見',`<div class="fs-sm" style="margin-bottom:.8rem;font-style:italic;color:var(--text3)">メリーさん人形が、静かに光を放ち始めた…</div>`,true);
+        setTimeout(()=>{closeModal();addLog(`${p.name}がメリーさん人形を持って亡骸を発見！供養成功！`,'ok');triggerVictory('visitors','supply');},wait);
+        return;
+      }
+      saveGame();
+      openModal('亡骸を発見',`
+        <div class="fs-sm" style="margin-bottom:.8rem">亡骸を発見した。しかし<span class="c-red">メリーさん人形がない</span>ため供養できない。</div>
+        <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();saveGame()">閉じる</button>`);
+      return;
+    }
+    if(chip.type==='info'){
+      const infoMap={'白木の杭':'白木の杭はびくともしなかった','錆びた鎖':'錆びた鎖を箱女に見せても怯える様子は見られなかった','ガソリン':'ガソリンは効かない'};
+      const desc=infoMap[chip.infoTarget]||chip.infoTarget;
+      v.chips.push({type:'info',name:'討伐情報メモ',infoTarget:chip.infoTarget,desc});
+      chip.taken=true;
+      if(GS.gm.hKnow[key]||GS.diff===4){
+        if(!GS.gm.hKnowItems[GS.curP])GS.gm.hKnowItems[GS.curP]=[];
+        if(!GS.gm.hKnowItems[GS.curP].includes('info'))GS.gm.hKnowItems[GS.curP].push('info');
+        if(!GS.gm.hKnowInfoTargets)GS.gm.hKnowInfoTargets={};
+        if(!GS.gm.hKnowInfoTargets[GS.curP])GS.gm.hKnowInfoTargets[GS.curP]=[];
+        if(!GS.gm.hKnowInfoTargets[GS.curP].includes(chip.infoTarget))GS.gm.hKnowInfoTargets[GS.curP].push(chip.infoTarget);
+      }
+      addLog(`${p.name}がチップを取得した`,'imp');
+      saveGame();
+      openModal('討伐情報メモを発見',`
+        <div class="fs-sm" style="margin-bottom:.8rem">メモの内容：「<span class="c-gold">${desc}</span>」</div>
+        <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();saveGame()">閉じる</button>`);
+      return;
+    }
+    if(chip.type==='safenum'){
+      saveGame();
+      openModal('鍵番号チップを発見',`
+        <div class="fs-sm" style="margin-bottom:.8rem">「<span class="c-gold">${chip.num}</span>」は正解の番号ではない。</div>
+        <div class="row">
+          <button class="btn btn-green btn-sm" onclick="takeChip('${key}');closeModal()">取得する</button>
+          <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();saveGame()">取得しない</button>
+        </div>`);
+      return;
+    }
+    openChipFound(v,p,key,chip,spot);
+  });
+}
+
+function openChipFound(v,p,key,chip,spot){
+  const desc={combat:`「${chip.name}」を発見した`,merry:'「メリーさん人形」を発見した',gofu:'「怪しい護符」を発見した',shoukaki:'「消火器」を発見した'};
+  openModal('発見！',`
+    <div class="fs-sm" style="margin-bottom:.8rem">${desc[chip.type]||chip.name}</div>
+    <div class="row">
+      <button class="btn btn-green btn-sm" onclick="takeChip('${key}');closeModal()">取得する</button>
+      <button class="btn btn-sm" onclick="closeModal()">取得しない</button>
+    </div>`);
+}
+
+function takeChip(key){
+  const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];
+  const chip=GS.gm.chips[key];if(!chip)return;
+  chip.taken=true;chip.revealed=true;
+  v.chips.push({...chip});
+  addLog(`${p.name}がチップを取得した`,'imp');
+  if(GS.gm.hKnow[key]||GS.diff===4){
+    const pid=GS.curP;
+    if(!GS.gm.hKnowItems[pid])GS.gm.hKnowItems[pid]=[];
+    if(!GS.gm.hKnowItems[pid].includes(chip.type)){
+      GS.gm.hKnowItems[pid].push(chip.type);
+    }
+  }
+  checkNo7Interrupt({...chip},false);
+  renderGameMap();renderUI();checkWin();saveGame();
+}
+
+function openSafeModal(v,p){
+  window._sv=v;window._sp=p;
+  openModal('ダイヤル式金庫',`
+    <div class="fs-xs c-muted" style="margin-bottom:.7rem">3つの番号を入力（1〜6・重複なし）</div>
+    <div class="row" style="margin-bottom:.8rem">
+      <input class="num-inp" id="si1" type="number" min="1" max="6" placeholder="?">
+      <input class="num-inp" id="si2" type="number" min="1" max="6" placeholder="?">
+      <input class="num-inp" id="si3" type="number" min="1" max="6" placeholder="?">
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-sm" onclick="trySafe()">開錠を試みる</button>
+      ${v.items.includes('choushinki')&&!v.choushinki_used?`<button class="btn btn-gold btn-sm" onclick="openChoushinki()">聴診器を使う</button>`:''}
+    </div>`);
+}
+function trySafe(){
+  const v=window._sv,p=window._sp;
+  const nums=[parseInt(document.getElementById('si1').value),parseInt(document.getElementById('si2').value),parseInt(document.getElementById('si3').value)].filter(n=>!isNaN(n));
+  if(nums.length!==3||new Set(nums).size!==3){alert('1〜6の重複なし3つを入力してください');return;}
+  const hits=nums.filter(n=>GS.gm.safeNums.includes(n)).length;
+  if(hits===3){
+    const kagiChip={type:'kagi',name:'鍵束'};
+    v.chips.push(kagiChip);
+    GS.gm.chips['study:書斎机の足元'].taken=true;
+    if(!GS.gm.hKnowItems[v.playerId])GS.gm.hKnowItems[v.playerId]=[];
+    if(!GS.gm.hKnowItems[v.playerId].includes('kagi'))GS.gm.hKnowItems[v.playerId].push('kagi');
+    addLog(`${p.name}が金庫を開錠！鍵束を入手！`,'ok');
+    const winFlavor=SAFE_WIN_FLAVORS[Math.floor(Math.random()*SAFE_WIN_FLAVORS.length)];
+    closeModal();
+    const stolen=checkNo7Interrupt({...kagiChip},false);
+    if(!stolen){
+      openModal('金庫を開錠！',`
+        <div class="fs-sm" style="font-style:italic;color:var(--text3);margin-bottom:.8rem">${winFlavor}</div>
+        <div class="fs-sm c-gold" style="margin-bottom:.8rem">鍵束を入手した。</div>
+        <button class="btn btn-sm" onclick="closeModal()">閉じる</button>`);
+    }
+    renderGameMap();renderUI();checkWin();saveGame();
+  } else {
+    const failFlavor=SAFE_FAIL_FLAVORS[Math.floor(Math.random()*SAFE_FAIL_FLAVORS.length)];
+    closeModal();
+    openModal('金庫：開錠失敗',`
+      <div class="fs-sm" style="font-style:italic;color:var(--text3);margin-bottom:.8rem">${failFlavor}</div>
+      <button class="btn btn-sm" onclick="closeModal()">閉じる</button>`);
+    renderGameMap();renderUI();saveGame();
+  }
+}
+function openChoushinki(){
+  openModal('聴診器',`
+    <div class="fs-xs c-muted" style="margin-bottom:.6rem">確認したい番号を1つ入力</div>
+    <input class="num-inp" id="chi-inp" type="number" min="1" max="6">
+    <div class="mt-sm"><button class="btn btn-primary btn-sm" onclick="doChoushinki()">確認する</button></div>`);
+}
+function doChoushinki(){
+  const v=window._sv,p=window._sp;
+  const n=parseInt(document.getElementById('chi-inp').value);
+  if(isNaN(n)||n<1||n>6){alert('1〜6の数字を入力してください');return;}
+  v.choushinki_used=true;v.items=v.items.filter(i=>i!=='choushinki');
+  const ok=GS.gm.safeNums.includes(n);
+  saveGame();
+  closeModal();
+  openModal('聴診器の結果',`
+    <div class="fs-sm" style="margin-bottom:.8rem">「<span class="c-gold">${n}</span>」は${ok?'<span class="c-green">正解に含まれる！</span>':'<span class="c-red">正解に含まれない</span>'}</div>
+    <button class="btn btn-sm" onclick="closeModal();openSafeModal(window._sv,window._sp)">金庫に戻る</button>`);
+}
+
+function actItem(){
+  const v=GS.visitors[GS.curP];
+  const viItems=v.items.filter(id=>id!=='choushinki'&&id!=='suzu').map(id=>({kind:'vi',id,def:VISITOR_ITEMS.find(i=>i.id===id)})).filter(x=>x.def);
+  const gofuChips=v.chips.map((c,i)=>({kind:'chip',c,i})).filter(x=>x.c.type==='gofu');
+  const combatChips=v.chips.map((c,i)=>({kind:'chip',c,i})).filter(x=>x.c.type==='combat');
+  const items=[...viItems,...gofuChips,...combatChips];
+  if(items.length===0){
+    openModal('アイテムを使う','<div class="fs-sm c-muted">現在ここから使用できるアイテムがありません<br><span class="fs-xs">（鈴はターン開始時、聴診器は金庫確認時、消火器は物音崩れ時に使用します）</span></div>');
+    return;
+  }
+  openModal('アイテムを使う',`
+    <div class="spot-list">
+      ${viItems.map(x=>`<div class="spot-item has" onclick="closeModal();useVI('${x.id}')"><span class="spot-name">${x.def.name}</span><span class="spot-st fs-xs" style="max-width:150px;text-align:right">${x.def.desc}</span></div>`).join('')}
+      ${gofuChips.map(x=>`<div class="spot-item has" onclick="closeModal();useChip(${x.i})"><span class="spot-name">${x.c.name}</span></div>`).join('')}
+      ${combatChips.map(x=>`<div class="spot-item has" onclick="closeModal();useChip(${x.i})"><span class="spot-name">${x.c.name}</span><span class="spot-st fs-xs">討伐アイテム</span></div>`).join('')}
+    </div>`);
+}
+
+function useVI(id){
+  const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];
+  if(id==='pokkuri'){
+    const sr=GS.visitors.filter(vi=>vi.playerId!==v.playerId&&vi.roomId===v.roomId&&!vi.dead&&!vi.hakobi);
+    if(!sr.length){openModal('ポックリさん','<div class="fs-sm c-muted">同室に他の生存訪問者がいないため使用できません（行動は消費されません）</div>');return;}
+  }
+  GS.gm.actedThisTurn=true;
+  const itemDef=VISITOR_ITEMS.find(i=>i.id===id);
+  if(itemDef){
+    const stolen=checkNo7Interrupt({...itemDef,id},true);
+    if(stolen){renderGameMap();renderUI();saveGame();return;}
+  }
+  if(id==='pokkuri')usePokkuri(v,p);
+  else if(id==='dowsing')useDowsing(v,p);
+  else if(id==='smartphone')useSmartphone(v,p);
+  else if(id==='choushinki')openSafeModal(v,p);
+  renderUI();saveGame();
+}
+function usePokkuri(v,p){
+  const sr=GS.visitors.filter(vi=>vi.playerId!==v.playerId&&vi.roomId===v.roomId&&!vi.dead&&!vi.hakobi);
+  if(!sr.length){openModal('ポックリさん','<div class="fs-sm c-muted">同室に他の訪問者がいないため使用できません</div>');return;}
+  // 箱女と同室なら必ず暗転（死亡確定）、そうでなければ50%
+  const deathCertain=GS.gm.hPos.roomId===v.roomId;
+  withDarknessPause(deathCertain?1.0:0.5,()=>{
+    if(GS.gm.hPos.roomId===v.roomId){SE.playRandom('ushiroKill');killVisitor(GS.curP,'ポックリさん使用時に箱女と同室だった！','pokkuri');return;}
+    const no9=GS.gm.hSet.some(c=>c.no===9);
+    const hRn=getRoomName(GS.gm.hPos.roomId);
+
+  function showPokkuriResult(roomName){
+    const kana=roomToKana(roomName);
+    const flavor=POKKURI_FLAVORS[Math.floor(Math.random()*POKKURI_FLAVORS.length)];
+    const text=flavor().replace('$KANA',kana);
+    addLog(`ポックリさんが示した：「${roomName}」`,'hako');
+    openModal('ポックリさん',`
+      <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.6rem;line-height:1.9">${text}</div>
+      <button class="btn btn-sm" onclick="closeModal();renderUI()">閉じる</button>`);
+  }
+
+  if(no9){
+    // ルールベース：嘘をつく確率（難易度0は4割、1以上は8割）
+    const lieProb=GS.diff===0?0.4:0.8;
+    const lie=Math.random()<lieProb;
+    let answerRoom=GS.gm.hPos.roomId;
+    if(lie){
+      const aliveVis=GS.visitors.filter(vi=>!vi.dead&&!vi.hakobi);
+      const hDistMap=computeDistancesFrom(GS.gm.hPos.roomId);
+      const nearVis=aliveVis.some(vi=>(hDistMap[vi.roomId]??999)<=1);
+      if(nearVis){
+        const baseVis=aliveVis[Math.floor(Math.random()*aliveVis.length)];
+        const baseDistMap=computeDistancesFrom(baseVis.roomId);
+        const twiceAway=Object.keys(GS.adj).filter(r=>baseDistMap[r]===2);
+        if(twiceAway.length>0){
+          answerRoom=twiceAway[Math.floor(Math.random()*twiceAway.length)];
+        } else {
+          const adj=getAdj(baseVis.roomId);
+          if(adj.length>0)answerRoom=adj[Math.floor(Math.random()*adj.length)];
+        }
+      } else {
+        const usePokkuriVis=v;
+        const otherVis=aliveVis.filter(vi=>vi.playerId!==usePokkuriVis.playerId);
+        const strategies=[];
+        if(otherVis.length>0){
+          const baseOther=otherVis[Math.floor(Math.random()*otherVis.length)];
+          const adjOther=getAdj(baseOther.roomId);
+          const candidatesA=[baseOther.roomId,...adjOther].filter(r=>r!==GS.gm.hPos.roomId);
+          if(candidatesA.length>0)strategies.push(candidatesA[Math.floor(Math.random()*candidatesA.length)]);
+        }
+        const adjPokkuri=getAdj(usePokkuriVis.roomId).filter(r=>r!==GS.gm.hPos.roomId);
+        if(adjPokkuri.length>0)strategies.push(adjPokkuri[Math.floor(Math.random()*adjPokkuri.length)]);
+        if(strategies.length>0){
+          answerRoom=strategies[Math.floor(Math.random()*strategies.length)];
+        }
+      }
+      GS.gm.no9LiedThisTurn=true;
+      GS.gm.no9LieContent=getRoomName(answerRoom);
+      GS.gm.no9LieTarget=v.roomId;
+    }
+    showPokkuriResult(getRoomName(answerRoom));
+  } else {
+    showPokkuriResult(hRn);
+  }
+  });// end withDarknessPause
+}
+function useDowsing(v,p){
+  const deathCertain=GS.gm.hPos.roomId===v.roomId;
+  withDarknessPause(deathCertain?1.0:0.5,()=>{
+    if(GS.gm.hPos.roomId===v.roomId){SE.playRandom('ushiroKill');killVisitor(GS.curP,'ダウジングロッド使用時に箱女と同室だった！','dowsing');return;}
+    const no9=GS.gm.hSet.some(c=>c.no===9);
+    const fl=getFloorByRoom(GS.gm.hPos.roomId);
+
+  function showDowsingResult(floor){
+    const flavor=DOWSING_FLAVORS[Math.floor(Math.random()*DOWSING_FLAVORS.length)];
+    const text=flavor(floor);
+    addLog(`ダウジングロッドの反応：「${floor}」`,'hako');
+    openModal('ダウジングロッド',`
+      <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.6rem;line-height:1.9">${text}</div>
+      <button class="btn btn-sm" onclick="closeModal();renderUI()">閉じる</button>`);
+  }
+
+  if(no9){
+    // ルールベース：嘘をつく確率（難易度0は4割、1以上は8割）
+    const lieProbD=GS.diff===0?0.4:0.8;
+    const lieD=Math.random()<lieProbD;
+    let answerFloor=fl;
+    if(lieD){
+      // 箱女が台所or物置にいて、かつ訪問者が地下室にいない場合→「B1」と回答
+      const hRoomId=GS.gm.hPos.roomId;
+      const isKitchenOrStorage=hRoomId.includes('kitchen')||hRoomId.includes('storage')||hRoomId.includes('pantry')||hRoomId.includes('kura');
+      const visInBasement=GS.visitors.filter(vi=>!vi.dead&&!vi.hakobi).some(vi=>getFloorByRoom(vi.roomId)==='B1');
+      if(isKitchenOrStorage&&!visInBasement){
+        answerFloor='B1';
+      } else {
+        // ダウジングロッドを使った訪問者がいないフロアをランダム選択
+        const visFloor=getFloorByRoom(v.roomId);
+        const otherFloors=['1F','2F'].filter(f=>f!==visFloor);
+        if(otherFloors.length>0){
+          answerFloor=otherFloors[Math.floor(Math.random()*otherFloors.length)];
+        }
+      }
+      GS.gm.no9LiedThisTurn=true;
+      GS.gm.no9LieContent=answerFloor;
+      GS.gm.no9LieTarget=v.roomId;
+    }
+    showDowsingResult(answerFloor);
+  } else {
+    showDowsingResult(fl);
+  }
+  });// end withDarknessPause
+}
+function useSmartphone(v,p){
+  const deathCertain=GS.gm.hPos.roomId===v.roomId;
+  withDarknessPause(deathCertain?1.0:0.5,()=>{
+    if(GS.gm.hPos.roomId===v.roomId){SE.play('mitana');killVisitor(GS.curP,'スマートフォン使用時に箱女と同室だった！','smartphone');return;}
+    const all=[...GS.gm.hSet,...GS.gm.hHand];
+    let result='';
+    if(!all.length)result=`${p.name}がスマートフォンを使用：箱女はチカラを持っていない`;
+    else{const c=all[Math.floor(Math.random()*all.length)];result=`${p.name}がスマートフォンで確認：NO.${c.no}「${c.name}」`;}
+    addLog(result,'imp');
+    openModal('スマートフォン',`
+      <div class="fs-sm" style="margin-bottom:.8rem">${result}</div>
+      <button class="btn btn-sm" onclick="closeModal();renderUI()">閉じる</button>`);
+  });
+}
+function useChip(idx){
+  const v=GS.visitors[GS.curP];const chip=v.chips[idx];
+  if(!chip)return;
+  if(chip.type==='combat')openCombat(idx);
+  else if(chip.type==='gofu'){
+    if(!GS.gm.hSet.length){openModal('怪しい護符','<div class="fs-sm c-muted">箱女は現在チカラをセットしていません（行動は消費されません）</div>');return;}
+    openModal('怪しい護符',`
+      <div class="fs-xs c-muted" style="margin-bottom:.6rem">箱女がセットしているチカラを1つ選んでください。何のチカラかは分かりません。</div>
+      <div class="spot-list">
+        ${GS.gm.hSet.map((c,i)=>`<div class="spot-item has" onclick="useGofu(${idx},${i});closeModal()"><span class="spot-name">封印されたチカラ ${i+1}</span></div>`).join('')}
+      </div>`);
+  } else if(chip.type==='shoukaki'){addLog('消火器は物音崩れ時に使用できます','imp');}
+  else if(chip.type==='kagi'){addLog('鍵束は秘密の出口を覗き込んだ際に自動で使用されます','imp');}
+  else if(chip.type==='merry'){
+    addLog('メリーさん人形は亡骸を覗き込んだ際に自動で使用されます','imp');
+    if(v.cursed)addLog('⚠ メリーさんの呪いを受けています。物音トークンを2個積む必要があります','danger');
+  }
+}
+function openCombat(chipIdx){
+  const v=GS.visitors[GS.curP];const room=getRoomDef(v.roomId);
+  openModal(`${v.chips[chipIdx].name}で攻撃`,`
+    <div class="fs-xs c-muted" style="margin-bottom:.6rem">攻撃する物陰を選択。箱女なら弱点判定、箱人は無条件で退治。</div>
+    <div class="spot-list">
+      ${(room?.spots||[]).map(s=>`<div class="spot-item has" onclick="closeModal();doCombat('${s}',${chipIdx})"><span class="spot-name">${s}</span></div>`).join('')}
+    </div>`);
+}
+function doCombat(spot,idx){
+  const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];const chip=v.chips.splice(idx,1)[0];
+  if(!chip)return;
+  GS.gm.actedThisTurn=true;
+  const hp=GS.gm.hPos;
+  const roomName=getRoomName(v.roomId);
+  saveGame();
+  withDarknessPause(1.0,()=>{
+    if(hp.roomId===v.roomId&&hp.spot===spot){
+      if(chip.isWeakness){
+        const winFlavor=COMBAT_WIN_FLAVORS_NEW[Math.floor(Math.random()*COMBAT_WIN_FLAVORS_NEW.length)](chip.name,roomName);
+        addLog(`${p.name}が「${chip.name}」で箱女を討伐！訪問者の勝利！`,'ok');
+        openModal('討伐成功！',`
+          <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem;line-height:1.9">${winFlavor}</div>
+          <button class="btn btn-sm" onclick="closeModal();triggerVictory('visitors','combat')">続ける</button>`,true);
+        return;
+      }
+      const failFlavor=COMBAT_FAIL_FLAVORS_NEW[Math.floor(Math.random()*COMBAT_FAIL_FLAVORS_NEW.length)](chip.name,roomName);
+      addLog(`${p.name}が「${chip.name}」で討伐を試みたが…失敗した`,'danger');
+      openModal('討伐失敗…',`
+        <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem;line-height:1.9">${failFlavor}</div>
+        <button class="btn btn-sm" onclick="closeModal();killVisitor(${GS.curP},'討伐失敗','combat',false);renderGameMap();renderUI();checkWin();saveGame();">続ける</button>`,true);
+    } else {
+      const hb=GS.gm.hakobitoPlacements.find(h=>h.roomId===v.roomId&&h.spot===spot);
+      if(hb){
+        addLog(`${p.name}が箱人を討伐！チップとアイテムが除外された`,'ok');
+        GS.gm.hakobitoPlacements=GS.gm.hakobitoPlacements.filter(h=>h!==hb);
+        renderGameMap();renderUI();checkWin();saveGame();
+      } else {
+        const missFlavor=COMBAT_MISS_FLAVORS_NEW[Math.floor(Math.random()*COMBAT_MISS_FLAVORS_NEW.length)](chip.name,roomName);
+        addLog(`${p.name}が「${chip.name}」を使ったが…空振りだった`,'');
+        openModal('空振り…',`
+          <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem;line-height:1.9">${missFlavor}</div>
+          <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();checkWin();saveGame();">閉じる</button>`);
+        return;
+      }
+    }
+  });
+}
+function useGofu(chipIdx,slotIdx){
+  const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];
+  GS.gm.actedThisTurn=true;
+  const broken=GS.gm.hSet.splice(slotIdx,1)[0];v.chips.splice(chipIdx,1);
+  const gofuFlavor=GOFU_FLAVORS[Math.floor(Math.random()*GOFU_FLAVORS.length)];
+  const chikaraName=broken?`NO.${broken.no} ${broken.name}`:'不明のチカラ';
+  addLog(`${p.name}が怪しい護符を使った…箱女のチカラが一つ破壊された！`,'ok');
+  openModal('怪しい護符の効果',`
+    <div class="fs-sm" style="font-style:italic;color:var(--text3);margin-bottom:.8rem">${gofuFlavor}</div>
+    <div class="fs-sm" style="margin-bottom:.8rem">箱女のチカラ「<span class="c-gold">${chikaraName}</span>」が破壊・除外された！</div>
+    <button class="btn btn-sm" onclick="closeModal()">閉じる</button>`);
+  renderUI();saveGame();
+}
+
+function actShareAloud(){
+  const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];
+  // Build selectable info
+  // A: chips
+  const chipOptions=v.chips.map((c,i)=>`<div class="spot-item has" onclick="selectShareInfo('chip',${i})"><span class="spot-name">${c.name}</span></div>`).join('');
+  const itemOptions=v.items.map(id=>{const d=VISITOR_ITEMS.find(i=>i.id===id);return`<div class="spot-item has" onclick="selectShareInfo('item','${id}')"><span class="spot-name">${d?.name||id}</span></div>`;}).join('');
+  // B: known spots
+  const knownSpotOptions=Object.entries(v.knownSpots).filter(([k,val])=>val).map(([k])=>{
+    const [rid,spot]=k.split(':');
+    const chip=GS.gm.chips[k];
+    if(!chip)return'';
+    if(!['exit','nakigai','safe'].includes(chip.type))return'';
+    return`<div class="spot-item has" onclick="selectShareInfo('spot','${k}')"><span class="spot-name">${getRoomName(rid)}の「${spot}」（${chip.name}）</span></div>`;
+  }).filter(Boolean).join('');
+
+  openModal('口頭で情報を共有（箱女に伝わる）',`
+    <div class="fs-xs c-danger" style="margin-bottom:.6rem">選択した情報は箱女（CPU）にも伝わります</div>
+    <div class="card-ttl">所持チップ・アイテム</div>
+    <div class="spot-list">${chipOptions||'<div class="fs-xs c-muted">なし</div>'}${itemOptions}</div>
+    <div class="card-ttl" style="margin-top:.6rem">確認済みの重要スポット</div>
+    <div class="spot-list">${knownSpotOptions||'<div class="fs-xs c-muted">確認済みの重要スポットなし</div>'}</div>
+    <div id="share-selected" class="mt-sm fs-sm c-gold"></div>
+    <button class="btn btn-red btn-sm mt-sm" id="share-confirm-btn" style="display:none" onclick="confirmShareAloud()">この情報を共有する（箱女に伝わる）</button>`);
+}
+
+window._shareInfo=null;
+window._shareInfoRaw=null;
+function selectShareInfo(type,val){
+  const v=GS.visitors[GS.curP];let text='';
+  if(type==='chip'){const c=v.chips[val];text=`${GS.players[GS.curP].name}が「${c.name}」を持っている${c.infoTarget?`（内容：${c.infoTarget}は弱点ではない）`:''}`;window._shareInfoRaw={type:'chip',chipType:c.type,infoTarget:c.infoTarget||null};}
+  else if(type==='item'){const d=VISITOR_ITEMS.find(i=>i.id===val);text=`${GS.players[GS.curP].name}が「${d?.name||val}」を持っている`;window._shareInfoRaw={type:'item',chipType:val};}
+  else if(type==='spot'){const[rid,spot]=val.split(':');const chip=GS.gm.chips[val];text=`${getRoomName(rid)}の「${spot}」に「${chip?.name}」がある`;window._shareInfoRaw={type:'spot',val};}
+  window._shareInfo=text;
+  document.getElementById('share-selected').textContent=`選択中：${text}`;
+  document.getElementById('share-confirm-btn').style.display='inline-flex';
+}
+function confirmShareAloud(){
+  if(!window._shareInfo)return;
+  const p=GS.players[GS.curP];
+  const v=GS.visitors[GS.curP];
+  GS.gm.overheard.push({player:p.name,info:window._shareInfo,turn:GS.gm.htCount});
+
+  // C: 口頭共有内容をhKnow・hKnowItemsに反映
+  const si=window._shareInfo;
+  // 秘密の出口の場所が共有された場合→hKnowに反映
+  if(window._shareInfoRaw&&window._shareInfoRaw.type==='spot'){
+    const [rid,spot]=window._shareInfoRaw.val.split(':');
+    const chip=GS.gm.chips[window._shareInfoRaw.val];
+    if(chip&&chip.type==='exit'){
+      GS.gm.hKnow[window._shareInfoRaw.val]={...chip};
+    }
+    // 亡骸は常にCPU既知のため不要
+  }
+  // 所持チップ・アイテムが共有された場合→hKnowItemsに反映
+  if(window._shareInfoRaw&&(window._shareInfoRaw.type==='chip'||window._shareInfoRaw.type==='item')){
+    const pid=GS.curP;
+    if(!GS.gm.hKnowItems[pid])GS.gm.hKnowItems[pid]=[];
+    const chipType=window._shareInfoRaw.chipType;
+    if(chipType&&!GS.gm.hKnowItems[pid].includes(chipType)){
+      GS.gm.hKnowItems[pid].push(chipType);
+    }
+    // 討伐情報メモのinfoTargetを箱女が把握（弱点を知っているかどうかの判定に使用）
+    if(window._shareInfoRaw.infoTarget){
+      if(!GS.gm.hKnowInfoTargets)GS.gm.hKnowInfoTargets={};
+      if(!GS.gm.hKnowInfoTargets[pid])GS.gm.hKnowInfoTargets[pid]=[];
+      if(!GS.gm.hKnowInfoTargets[pid].includes(window._shareInfoRaw.infoTarget)){
+        GS.gm.hKnowInfoTargets[pid].push(window._shareInfoRaw.infoTarget);
+      }
+    }
+  }
+
+  addLog(`【口頭共有】${p.name}：「${si}」（箱女も聞いている）`,'imp');
+  window._shareInfo=null;window._shareInfoRaw=null;closeModal();saveGame();
+}
+
+function actGiveItem(){
+  const v=GS.visitors[GS.curP];
+  const p=GS.players[GS.curP];
+
+  // 同室の生存訪問者（自分以外）を探す
+  const targets=GS.visitors.filter((t,i)=>i!==GS.curP&&!t.dead&&!t.hakobi&&t.roomId===v.roomId);
+  if(!targets.length){
+    openModal('アイテムを渡す',`
+      <div class="fs-sm" style="margin-bottom:.8rem">同室に渡せる訪問者がいません。</div>
+      <button class="btn btn-sm" onclick="closeModal()">閉じる</button>`);
+    return;
+  }
+
+  // 渡せるアイテム：初期アイテム＋所持チップ（合わせて全部）
+  const allItems=[
+    ...v.items.map(id=>{const def=VISITOR_ITEMS.find(x=>x.id===id);return{kind:'item',id,name:def?.name||id};}),
+    ...v.chips.map((c,idx)=>({kind:'chip',idx,name:c.name,type:c.type}))
+  ];
+  if(!allItems.length){
+    openModal('アイテムを渡す',`
+      <div class="fs-sm" style="margin-bottom:.8rem">渡せるアイテムがありません。</div>
+      <button class="btn btn-sm" onclick="closeModal()">閉じる</button>`);
+    return;
+  }
+
+  // 渡すアイテムを選択
+  openModal('アイテムを渡す - アイテム選択',`
+    <div class="fs-xs c-muted" style="margin-bottom:.6rem">渡すアイテムを選んでください</div>
+    <div class="spot-list">
+      ${allItems.map((item,i)=>`
+        <div class="spot-item has" onclick="selectGiveTarget(${i})">
+          <span class="spot-name">${item.name}</span>
+        </div>`).join('')}
+    </div>
+    <button class="btn btn-sm mt-sm" onclick="closeModal()">キャンセル</button>`);
+
+  window._giveItems=allItems;
+  window._giveTargets=targets;
+}
+
+function selectGiveTarget(itemIdx){
+  const item=window._giveItems[itemIdx];
+  const targets=window._giveTargets;
+
+  openModal('アイテムを渡す - 渡す相手を選択',`
+    <div class="fs-xs c-muted" style="margin-bottom:.6rem">「${item.name}」を渡す相手を選んでください</div>
+    <div class="spot-list">
+      ${targets.map((t,ti)=>{
+        // メリーさん人形は呪われた訪問者には渡せない
+        const blocked=item.type==='merry'&&t.cursed;
+        return`<div class="spot-item${blocked?'':' has'}" ${blocked?'style="opacity:.4"':''} onclick="${blocked?'':' doGiveItem('+itemIdx+','+ti+')'}">
+          <span class="spot-name">${GS.players[t.playerId].name}</span>
+          ${blocked?'<span class="spot-st c-danger">呪い中（渡せない）</span>':''}
+        </div>`;
+      }).join('')}
+    </div>
+    <button class="btn btn-sm mt-sm" onclick="actGiveItem()">戻る</button>`);
+}
+
+function doGiveItem(itemIdx,targetIdx){
+  const v=GS.visitors[GS.curP];
+  const p=GS.players[GS.curP];
+  const item=window._giveItems[itemIdx];
+  const target=window._giveTargets[targetIdx];
+  const tp=GS.players[target.playerId];
+
+  if(item.kind==='item'){
+    v.items=v.items.filter(id=>id!==item.id);
+    target.items.push(item.id);
+  } else {
+    const chipIdx=v.chips.findIndex(c=>c.name===item.name&&c.type===item.type);
+    if(chipIdx<0){closeModal();return;}
+    const chip=v.chips.splice(chipIdx,1)[0];
+    target.chips.push(chip);
+  }
+
+  addLog(`${p.name}が「${item.name}」を${tp.name}に渡した`,'imp');
+  closeModal();
+  renderGameMap();renderUI();saveGame();
+}
+
+function _endVisitorAction(){
+  if(GS.gm._pendingHTime){
+    GS.gm._pendingHTime=false;
+    GS.gm.tokenCount=0;
+    triggerHTime();
+  } else {
+    nextTurn();
+  }
+}
+
+function actPass(){
+  const p=GS.players[GS.curP];
+  addLog(`${p.name}はターンを終了した`,'');
+  _endVisitorAction();
+}
+
+function actCrash(){
+  const holder=GS.visitors.find(v=>v.chips.some(c=>c.type==='shoukaki')&&!v.dead&&!v.hakobi);
+  const holderName=holder?GS.players[holder.playerId].name:'';
+  openModal('物音が崩れた！',`
+    <div class="fs-sm" style="margin-bottom:.75rem;line-height:1.8">
+      物音トークンが崩れました。<br>
+      ${holder?`<span class="c-gold">${holderName}</span> が所持している「消火器」を使用すれば、箱女の時間を回避できます。`:''}
+    </div>
+    <div class="col" style="gap:.5rem">
+      ${holder?`<button class="btn btn-gold btn-sm" onclick="useShoukaki()">🧯 消火器を使用して回避する（${holderName}）</button>`:''}
+      <button class="btn btn-red btn-sm" onclick="closeModal();crashCore()">箱女の時間へ進む</button>
+    </div>`,true);
+}
+
+function useShoukaki(){
+  const holder=GS.visitors.find(v=>v.chips.some(c=>c.type==='shoukaki')&&!v.dead&&!v.hakobi);
+  if(!holder){closeModal();crashCore();return;}
+  const idx=holder.chips.findIndex(c=>c.type==='shoukaki');
+  if(idx>=0)holder.chips.splice(idx,1);
+  const p=GS.players[holder.playerId];
+  addLog(`${p.name}が消火器を使用！箱女の時間を回避した`,'ok');
+  closeModal();saveGame();nextTurn();
+}
+
+function crashCore(){
+  const no5=GS.gm.hSet.find(c=>c.no===5);
+  const ushiroVictims=[];
+  if(no5&&(GS.gm.pubNotes.length>=6||no5.firstCard||no5.zetsubo)){
+    GS.visitors.forEach((v,i)=>{
+      if(!v.dead&&!v.hakobi&&v.roomId===GS.gm.hPos.roomId){
+        killVisitor(i,'ウシロニイル発動！箱女と同室で物音を崩した','ushiro',true);
+        ushiroVictims.push(GS.players[v.playerId].name);
+      }
+    });
+    if(GS.gm.pubNotes.length>=8){
+      GS.gm.hakobitoPlacements.forEach(hb=>{
+        GS.visitors.forEach((v,i)=>{
+          if(!v.dead&&!v.hakobi&&v.roomId===hb.roomId){
+            killVisitor(i,'ウシロニイル発動！箱人と同室で物音を崩した','ushiro',true);
+            ushiroVictims.push(GS.players[v.playerId].name);
+          }
+        });
+      });
+    }
+  }
+  saveGame();
+  if(ushiroVictims.length>0){
+    SE.play('ushiro');
+    openModal('── ウシロニイル発動 ──',`
+      <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem">背後に、いる…</div>
+      <div class="fs-sm" style="margin-bottom:.8rem">「<span class="c-gold">${ushiroVictims.join('・')}</span>」が死亡した。</div>
+      <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();checkWin();triggerHTime();">続ける</button>`,true);
+    return;
+  }
+  triggerHTime();
+}
+
+// ============================================================
+// HAKOONNA TIME
+// ============================================================
+function triggerHTime(){
+  if(!GS.gameActive)return;
+  GS.gm.no8JustUsed=false;
+  GS.phase='hakoonna_time';
+  GS.gm.htCount++;
+  GS.gm.sealedConn=null;
+  GS.gm.htPublicLog=[];
+  GS.gm.hHakobiLog=[];
+  GS.gm.no9LiedThisTurn=false;
+  GS.gm.no9LieContent=null;GS.gm.no9LieTarget=null;
+
+  const su=GS.visitors.find(v=>v.suzuReady);
+  if(su){
+    su.suzuReady=false;GS.gm.suzuNext=true;
+    addLog('鈴の効果：今回の箱女の時間、危険度B・Cのチカラのセットは封印される','imp');
+  }
+  GS.gm.hPos.revealed=false;
+  addLog('——— 箱女の時間 ———','hako');
+  BGM.switchTo('hakoonna',500,1000);
+  SE.stopAmb();
+  SE.startAmb('hako');
+
+  resolveHakoonnaTarget();
+  renderGameMap();renderUI();checkWin();saveGame();
+}
+
+function calcNo4Priority(){
+  const hp=GS.gm.hPos;
+  const candRooms=[hp.roomId,GS.gm.hTarget?.roomId,...getAdj(hp.roomId)].filter(Boolean);
+  const allVisKnown=new Set(GS.visitors.flatMap(v=>Object.keys(v.knownSpots||{})));
+  for(const rid of candRooms){
+    if(GS.gm.no4Used[rid])continue;
+    const rDef=getRoomDef(rid);
+    if(!rDef)continue;
+    const swappable=rDef.spots.filter(s=>!(rid==='study'&&s==='書斎机の足元'));
+    if(swappable.length<2)continue;
+    const hasValuableOrKnown=swappable.some(s=>{
+      const key=`${rid}:${s}`;
+      const c=GS.gm.chips[key];
+      return allVisKnown.has(key)||(c&&!c.taken&&['exit','nakigai','merry','combat','safenum'].includes(c.type));
+    });
+    if(hasValuableOrKnown)return 2;
+  }
+  return 0;
+}
+
+function autoChikaraManage(){
+  const aliveVis=GS.visitors.filter(v=>!v.dead&&!v.hakobi);
+  const hp=GS.gm.hPos;
+  const target=GS.gm.hTarget;
+  const hDist=computeDistancesFrom(hp.roomId);
+  const diff=GS.diff;
+  const visHasItem=(v,type)=>_hakoKnowsVisItem(v,type);
+
+  const maxSetPriority=diff===0?1:diff===1?6:99;
+  const setSkipProb=diff===0?0.5:diff===1?0.2:0;
+
+  const hasDowsing=aliveVis.some(v=>(v.items||[]).includes('dowsing'));
+  const hasPokkuri=aliveVis.some(v=>(v.items||[]).includes('pokkuri'))&&aliveVis.length>=2;
+  const pokkuriCondOk=aliveVis.some(v=>(v.items||[]).includes('pokkuri'))&&
+    aliveVis.some((v1,i)=>aliveVis.some((v2,j)=>i<j&&(computeDistancesFrom(v1.roomId)[v2.roomId]??999)<=1));
+  const anyCursed=aliveVis.some(v=>v.cursed);
+  const totalVisChips=aliveVis.reduce((s,v)=>s+(v.chips||[]).length,0);
+  const hItemIsMerry=GS.gm.hItem&&GS.gm.hItem.type==='merry';
+  const inHand=no=>GS.gm.hHand.some(c=>c.no===no);
+  const inSet=no=>GS.gm.hSet.some(c=>c.no===no);
+  const canUseHand=no=>{
+    const c=GS.gm.hHand.find(h=>h.no===no);
+    if(!c)return false;
+    const nrOk=GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo;
+    if(!nrOk)return false;
+    if(GS.gm.suzuNext&&(c.danger==='B'||c.danger==='C'))return false;
+    return true;
+  };
+  const targetDist=target?(hDist[target.roomId]??999):999;
+  const targetFloor=target?getRoomFloor(target.roomId):null;
+  const hFloor=getRoomFloor(hp.roomId);
+
+  if(GS.gm.hSet.length<2){
+    const no9InSet=GS.gm.hSet.findIndex(c=>c.no===9);
+    if(no9InSet>=0&&!hasDowsing&&!hasPokkuri){
+      const otherSetCandidates=[1,2,3,4,5,6,7,8,10].some(no=>canUseHand(no)&&!inSet(no));
+      if(!otherSetCandidates){
+        const cc=GS.gm.hSet.splice(no9InSet,1)[0];
+        GS.gm.hHand.push(cc);
+        GS.gm.htPublicLog.push('チカラを解除した');
+        addLog('チカラを解除した','hako');
+        return;
+      }
+    }
+
+    function trySet(no,priority=99){
+      if(priority>maxSetPriority)return false;
+      if(inSet(no)||!canUseHand(no))return false;
+      const hi=GS.gm.hHand.findIndex(h=>h.no===no);
+      if(hi<0)return false;
+      if(setSkipProb>0&&Math.random()<setSkipProb)return false;
+      const cc=GS.gm.hHand.splice(hi,1)[0];
+      GS.gm.hSet.push({...cc});
+      addDebugLog(`🔒 チカラセット：NO.${cc.no} ${cc.name}（危険度${cc.danger}）`);
+      GS.gm.htPublicLog.push('チカラをセットした');
+      addLog('チカラをセットした','hako');
+      return true;
+    }
+
+    if(GS.gm.no10Active&&GS.gm.no10Strategy==='ambush'){
+      if(trySet(6,3))return;
+      if(trySet(5,3))return;
+    }
+    if(targetDist>=3){
+      if(targetFloor===hFloor){if(trySet(1,1))return;if(trySet(2,1))return;}
+      else{if(trySet(2,1))return;if(trySet(1,1))return;}
+    }
+    if(!GS.gm.no10Used){
+      const merryHolderNearNakigai=aliveVis.some(v=>{
+        if(!visHasItem(v,'merry'))return false;
+        const e=Object.entries(GS.gm.chips).find(([,c])=>c.type==='nakigai');
+        return e&&(computeDistancesFrom(v.roomId)[e[0].split(':')[0]]??999)<=2;
+      });
+      const kagiHolderNearExit=aliveVis.some(v=>{
+        if(!visHasItem(v,'kagi'))return false;
+        const e=Object.entries(GS.gm.hKnow).find(([,c])=>c&&c.type==='exit');
+        return e&&(computeDistancesFrom(v.roomId)[e[0].split(':')[0]]??999)<=2;
+      });
+      const livingRoom=findLivingRoom();
+      const visFarFromLiving=livingRoom&&aliveVis.some(v=>(computeDistancesFrom(v.roomId)[livingRoom]??999)>=4);
+      if(merryHolderNearNakigai||kagiHolderNearExit||visFarFromLiving){if(trySet(10,2))return;}
+    }
+    {
+      const hAdj=getAdj(hp.roomId);
+      const visNearby=aliveVis.some(v=>v.roomId===hp.roomId||hAdj.includes(v.roomId));
+      if(visNearby){if(trySet(6,3))return;if(trySet(5,3))return;}
+    }
+    if(pokkuriCondOk){if(trySet(9,4))return;}
+    if(!anyCursed&&!GS.gm.no8JustUsed&&!hItemIsMerry){
+      if(aliveVis.some(v=>visHasItem(v,'merry'))){if(trySet(8,5))return;}
+    }
+    {
+      const hItemIsKey=GS.gm.hItem&&(GS.gm.hItem.type==='kagi'||GS.gm.hItem.type==='merry');
+      if(!hItemIsKey){if(trySet(7,6))return;}
+    }
+    if(!anyCursed&&!GS.gm.no8JustUsed&&!hItemIsMerry&&totalVisChips>=8){if(trySet(8,7))return;}
+    if(!anyCursed&&!GS.gm.no8JustUsed&&!hItemIsMerry&&totalVisChips>=5){if(trySet(8,8))return;}
+    if(hasDowsing){if(trySet(9,9))return;}
+    if(!GS.gm.no3Last&&trySet(3,10))return;
+    if(!anyCursed&&!GS.gm.no8JustUsed&&!hItemIsMerry&&totalVisChips>=3){if(trySet(8,11))return;}
+    if(calcNo4Priority()>0&&trySet(4,12))return;
+
+    for(const no of [2,10,1,9,8,7,6,5,3,4]){
+      if(no===3&&GS.gm.no3Last)continue;
+      if(trySet(no,99))return;
+    }
+  } else {
+    const highPriorityInHand=[1,2,5,6,7,8,9,10].some(no=>canUseHand(no)&&!inSet(no));
+    const recallCandidates=[];
+    if(GS.gm.no10Active){
+      const idx=GS.gm.hSet.findIndex(c=>c.no===9);
+      if(idx>=0)recallCandidates.push({idx,recall:true,priority:-1});
+    }
+    const no10SetIdx=GS.gm.hSet.findIndex(c=>c.no===10);
+    if(no10SetIdx>=0&&GS.gm.no10Used)recallCandidates.push({idx:no10SetIdx,recall:false,priority:0});
+
+    const no9SetIdx=GS.gm.hSet.findIndex(c=>c.no===9);
+    if(no9SetIdx>=0&&!hasDowsing&&!hasPokkuri)recallCandidates.push({idx:no9SetIdx,recall:true,priority:1});
+
+    const no8SetIdx=GS.gm.hSet.findIndex(c=>c.no===8);
+    if(no8SetIdx>=0&&(anyCursed||GS.gm.no8JustUsed||hItemIsMerry||totalVisChips<=2)){
+      recallCandidates.push({idx:no8SetIdx,recall:true,priority:1});
+    }
+    const no7SetIdx=GS.gm.hSet.findIndex(c=>c.no===7);
+    if(no7SetIdx>=0&&GS.gm.hItem&&(GS.gm.hItem.type==='kagi'||GS.gm.hItem.type==='merry')){
+      recallCandidates.push({idx:no7SetIdx,recall:true,priority:1});
+    }
+    if(highPriorityInHand){
+      const no3SetIdx=GS.gm.hSet.findIndex(c=>c.no===3);
+      if(no3SetIdx>=0)recallCandidates.push({idx:no3SetIdx,recall:true,priority:3});
+      const no4SetIdx=GS.gm.hSet.findIndex(c=>c.no===4);
+      if(no4SetIdx>=0)recallCandidates.push({idx:no4SetIdx,recall:true,priority:4});
+    }
+    if(recallCandidates.length>0){
+      recallCandidates.sort((a,b)=>a.priority-b.priority);
+      const best=recallCandidates[0];
+      const cc=GS.gm.hSet.splice(best.idx,1)[0];
+      if(best.recall)GS.gm.hHand.push(cc);
+      addDebugLog(`🔓 チカラ解除：NO.${cc.no} ${cc.name}${best.recall?'（手札に戻す）':'（破棄）'}`);
+      GS.gm.htPublicLog.push('チカラを解除した');
+      addLog('チカラを解除した','hako');
+    }
+  }
+}
+
+function getAllDoorPairs(){
+  const pairs=[];
+  const seen=new Set();
+  GS.mapLayout.forEach(tl=>{
+    const myTile=TILES.find(t=>t.id===tl.tileId);
+    if(!myTile)return;
+    myTile.rooms.forEach(myRoom=>{
+      (myRoom.doors||[]).forEach(rawD=>{
+        const d=rotateDoor(rawD,tl.rotation);
+        const nc=tl.col+(d==='right'?1:d==='left'?-1:0);
+        const nr=tl.row+(d==='bottom'?1:d==='top'?-1:0);
+        const neighbor=GS.mapLayout.find(l=>l.col===nc&&l.row===nr&&l.floor===tl.floor);
+        if(!neighbor)return;
+        const nTile=TILES.find(t=>t.id===neighbor.tileId);
+        if(!nTile)return;
+        const nRoom=nTile.rooms.find(r=>(r.doors||[]).map(dr=>rotateDoor(dr,neighbor.rotation)).includes(opp(d)));
+        if(nRoom){
+          const key=[myRoom.id,nRoom.id].sort().join(':');
+          if(!seen.has(key)){seen.add(key);pairs.push({fromRoomId:myRoom.id,toRoomId:nRoom.id});}
+        }
+      });
+    });
+  });
+  return pairs;
+}
+
+function selectBestDoorToSeal(){
+  const pairs=getAllDoorPairs();
+  if(!pairs.length)return null;
+  const aliveVis=GS.visitors.filter(v=>!v.dead&&!v.hakobi);
+  const living=findLivingRoom();
+  const targetRoom=GS.gm.hTarget?.roomId;
+  const prevSeal=GS.gm.sealedConn;
+
+  GS.gm.sealedConn=null;
+  const baseVisDist=aliveVis.map(v=>computeDistancesFrom(v.roomId));
+
+  let bestPair=null;let bestScore=-999;
+  pairs.forEach(pair=>{
+    GS.gm.sealedConn=pair;
+    let score=Math.random()*2;
+    aliveVis.forEach((v,idx)=>{
+      const afterDist=computeDistancesFrom(v.roomId);
+      if(v.roomId===pair.fromRoomId||v.roomId===pair.toRoomId)score+=8;
+      if(GS.gm.no10Active&&living){
+        const d0=baseVisDist[idx][living]??99;
+        const d1=afterDist[living]??99;
+        if(d1>d0)score+=25;
+      }
+      if(targetRoom){
+        const d0=baseVisDist[idx][targetRoom]??99;
+        const d1=afterDist[targetRoom]??99;
+        if(d1>d0)score+=20;
+      }
+    });
+    if(score>bestScore){bestScore=score;bestPair=pair;}
+  });
+  GS.gm.sealedConn=prevSeal;
+  return bestPair;
+}
+
+function execHakoonnaTime(){
+  document.getElementById('thinking-flv').textContent=HAKO_THINK_FLAVORS[Math.floor(Math.random()*HAKO_THINK_FLAVORS.length)];
+  document.getElementById('thinking-ov').classList.add('active');
+  const wait=2500+Math.random()*2500;
+  setTimeout(()=>{
+    document.getElementById('thinking-ov').classList.remove('active');
+    callHakoonnaAI();
+  },wait);
+}
+
+function callHakoonnaAI(){
+  const hp=GS.gm.hPos;
+  const target=GS.gm.hTarget;
+  const aliveVis=GS.visitors.filter(v=>!v.dead&&!v.hakobi);
+  const totalDeckSize=11;
+  const allChikaraObtained=(totalDeckSize-GS.gm.deck.length)>=10;
+  const hDistMap=computeDistancesFrom(hp.roomId);
+
+  let nakisakebu=false;
+  if(GS.diff===0){
+    nakisakebu=Math.random()<0.5;
+  } else {
+    const canUseCard=no=>{
+      const c=GS.gm.hHand.find(h=>h.no===no)||GS.gm.hSet.find(h=>h.no===no);
+      if(!c)return false;
+      return GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo;
+    };
+    const no1InSet=GS.gm.hSet.some(c=>c.no===1)&&canUseCard(1);
+    const no2InSet=GS.gm.hSet.some(c=>c.no===2)&&canUseCard(2);
+    const no1InHandCanSet=!GS.gm.hSet.some(c=>c.no===1)&&GS.gm.hHand.some(c=>c.no===1)&&canUseCard(1)&&GS.gm.hSet.length<=1;
+    const no2InHandCanSet=!GS.gm.hSet.some(c=>c.no===2)&&GS.gm.hHand.some(c=>c.no===2)&&canUseCard(2)&&GS.gm.hSet.length<=1;
+    const no12WillFire=no1InSet||no2InSet||no1InHandCanSet||no2InHandCanSet;
+
+    const obtainedNos=new Set([...GS.gm.hHand,...GS.gm.hSet].map(c=>c.no));
+    const usableUnacquired=GS.gm.deck.filter(c=>!obtainedNos.has(c.no)&&(GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo));
+    const usableCount=usableUnacquired.length;
+    const visInSameRoom=aliveVis.some(v=>v.roomId===hp.roomId);
+    const vis3orNearer=aliveVis.some(v=>(hDistMap[v.roomId]??999)<=3);
+    const vis2orNearer=aliveVis.some(v=>(hDistMap[v.roomId]??999)<=2);
+    const prevNaki=GS.gm.nakigawaCount>0&&GS.gm.htCount>1;
+    const setSlotOpen=GS.gm.hSet.length<2;
+
+    if(no12WillFire)nakisakebu=true;
+    else if(visInSameRoom||allChikaraObtained||usableCount===0)nakisakebu=false;
+    else if(!vis3orNearer&&usableCount>=1)nakisakebu=true;
+    else if(!vis2orNearer&&usableCount>=3)nakisakebu=true;
+    else{
+      let prob=0;
+      if(setSlotOpen&&!prevNaki)prob=0.6;
+      else if(setSlotOpen&&prevNaki)prob=0.3;
+      else if(!setSlotOpen&&!prevNaki)prob=0.3;
+      else prob=0.15;
+      nakisakebu=Math.random()<prob;
+    }
+  }
+
+  let no1PredictRoomId=null;
+  {
+    const no1=GS.gm.hSet.find(c=>c.no===1&&(GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo));
+    if(no1&&target){
+      if(GS.diff<=1){
+        no1PredictRoomId=target.roomId;
+      } else {
+        const targetRoomDef=getRoomDef(target.roomId);
+        const allVisKnown=new Set(aliveVis.flatMap(v=>Object.keys(v.knownSpots||{})));
+        if(targetRoomDef){
+          const unexplored=targetRoomDef.spots.filter(s=>!allVisKnown.has(`${target.roomId}:${s}`));
+          if(unexplored.length>0)no1PredictRoomId=target.roomId;
+        }
+        if(!no1PredictRoomId){
+          const adjTarget=getAdj(target.roomId);
+          const adjWithUnexplored=adjTarget.filter(r=>{
+            const rDef=getRoomDef(r);
+            return rDef&&rDef.spots.some(s=>!allVisKnown.has(`${r}:${s}`));
+          });
+          const pool=adjWithUnexplored.length>0?adjWithUnexplored:adjTarget;
+          if(pool.length>0)no1PredictRoomId=pool[Math.floor(Math.random()*pool.length)];
+        }
+      }
+    }
+  }
+
+  applyHakoonnaAction({nakisakebu,no1_predict_roomId:no1PredictRoomId});
+}
+
+function applyHakoonnaAction(json){
+  if(!json)return;
+  const hp=GS.gm.hPos;
+  const target=GS.gm.hTarget;
+  const aliveVis=GS.visitors.filter(v=>!v.dead&&!v.hakobi);
+
+  // 1. 哭き叫ぶ
+  if(json.nakisakebu===true){
+    const totalDeckSize=11;
+    const allChikaraObtained=(totalDeckSize-GS.gm.deck.length)>=10;
+    if(!allChikaraObtained){
+      const hRn=getRoomName(hp.roomId);
+      GS.gm.nakigawaCount=(GS.gm.nakigawaCount||0)+1;
+      GS.gm.hPos.revealed=true;
+      drawChikara();
+      const nFlavor=NAKI_FLAVORS[Math.floor(Math.random()*NAKI_FLAVORS.length)];
+      addLog(`「${hRn}」${nFlavor}`,'hako');
+      GS.gm.htPublicLog.push(`哭き叫んだ：「${hRn}」${nFlavor}`);
+      SE.play('himei');
+    }
+  }
+
+  // 2. セット／解除
+  autoChikaraManage();
+
+  // 3. 移動・チカラ発動
+  const hFloor=getFloorByRoom(hp.roomId);
+  const adjRoomIds=getAdj(hp.roomId);
+
+  const no1=GS.gm.hSet.find(c=>c.no===1&&(GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo));
+  let no1Used=false;
+  if(no1){
+    const sameFloor=Object.keys(GS.adj).filter(r=>getFloorByRoom(r)===hFloor);
+    let destId=json.no1_predict_roomId;
+    if(!destId&&target){
+      if(GS.diff<=1){
+        destId=target.roomId;
+      } else {
+        const allVisKnown=new Set(aliveVis.flatMap(v=>Object.keys(v.knownSpots||{})));
+        const tDef=getRoomDef(target.roomId);
+        if(tDef&&tDef.spots.some(s=>!allVisKnown.has(`${target.roomId}:${s}`))){
+          destId=target.roomId;
+        } else {
+          const adjT=getAdj(target.roomId).filter(r=>sameFloor.includes(r));
+          destId=adjT[Math.floor(Math.random()*adjT.length)]||target.roomId;
+        }
+      }
+    }
+    if(!destId||!sameFloor.includes(destId)){
+      destId=(target?.roomId&&sameFloor.includes(target.roomId))?target.roomId:sameFloor[0];
+    }
+    if(destId){
+      GS.gm.hPos.roomId=destId;GS.gm.hPos.spot=null;
+      updateHKnow(destId);
+      const i=GS.gm.hSet.findIndex(c=>c.no===1);if(i>=0){const cc=GS.gm.hSet.splice(i,1)[0];GS.gm.hHand.push(cc);}
+      GS.gm.htPublicLog.push('チカラを使った');
+      GS.gm.hHakobiLog.push('NO.1 アナタノソバニ を使った');
+      addDebugLog(`⚡ チカラ使用：NO.1 アナタノソバニ → ${getRoomName(destId)}`);
+      addLog('チカラを使った','hako');
+      no1Used=true;
+    }
+  }
+
+  let no2Used=false;
+  if(!no1Used){
+    const no2=GS.gm.hSet.find(c=>c.no===2&&(GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo));
+    if(no2&&target){
+      const twoStepAdj=[...new Set([...adjRoomIds,...adjRoomIds.flatMap(r=>getAdj(r))])].filter(r=>r!==hp.roomId);
+      const targetDist=computeDistancesFrom(target.roomId);
+      const best=twoStepAdj.sort((a,b)=>(targetDist[a]??999)-(targetDist[b]??999))[0];
+      if(best){
+        GS.gm.hPos.roomId=best;GS.gm.hPos.spot=null;
+        updateHKnow(best);
+        const i=GS.gm.hSet.findIndex(c=>c.no===2);if(i>=0){const cc=GS.gm.hSet.splice(i,1)[0];GS.gm.hHand.push(cc);}
+        GS.gm.htPublicLog.push('チカラを使った');
+        GS.gm.hHakobiLog.push('NO.2 スグニイクカラ を使った');
+        addDebugLog(`⚡ チカラ使用：NO.2 スグニイクカラ → ${getRoomName(best)}`);
+        addLog('チカラを使った','hako');
+        no2Used=true;
+      }
+    }
+  }
+
+  if(!no1Used&&!no2Used&&target){
+    const targetDist=computeDistancesFrom(target.roomId);
+    const curDist=targetDist[hp.roomId]??999;
+    if(curDist>0){
+      const curAdj=getAdj(hp.roomId);
+      const best=curAdj.sort((a,b)=>(targetDist[a]??999)-(targetDist[b]??999))[0];
+      if(best&&(targetDist[best]??999)<curDist){
+        GS.gm.hPos.roomId=best;GS.gm.hPos.spot=null;
+        updateHKnow(best);
+      }
+    }
+  }
+
+  // NO.3 アカナイトビラ（連続使用不可）
+  let usedNo3ThisHT=false;
+  const no3=GS.gm.hSet.find(c=>c.no===3&&(GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo));
+  if(no3&&!GS.gm.no3Last){
+    const sealPair=selectBestDoorToSeal();
+    if(sealPair){
+      GS.gm.sealedConn=sealPair;
+      GS.gm.no3Last=true;
+      usedNo3ThisHT=true;
+      const i=GS.gm.hSet.findIndex(c=>c.no===3);if(i>=0){const cc=GS.gm.hSet.splice(i,1)[0];GS.gm.hHand.push(cc);}
+      const sealMsg=`「${getRoomName(sealPair.fromRoomId)}」と「${getRoomName(sealPair.toRoomId)}」を繋ぐ扉が封鎖された！`;
+      GS.gm.htPublicLog.push(`チカラを使った（${sealMsg}）`);
+      GS.gm.hHakobiLog.push(`NO.3 アカナイトビラ（${sealMsg}）`);
+      addDebugLog(`⚡ チカラ使用：NO.3 アカナイトビラ → ${sealMsg}`);
+      addLog(`チカラを使った：${sealMsg}`,'hako');
+      SE.play('akana');
+    }
+  }
+  if(!usedNo3ThisHT)GS.gm.no3Last=false;
+
+  // NO.4 モノガウゴク（現在部屋のチップ入替）
+  const no4=GS.gm.hSet.find(c=>c.no===4&&(GS.gm.pubNotes.length>=(c.nr||0)||c.firstCard||c.zetsubo));
+  if(no4){
+    const curRid=GS.gm.hPos.roomId;
+    const rDef=getRoomDef(curRid);
+    const swappable=(rDef?.spots||[]).filter(s=>!(curRid==='study'&&s==='書斎机の足元'));
+    if(swappable.length>=2&&!GS.gm.no4Used[curRid]){
+      updateHKnow(curRid);
+      const allVisKnown=new Set(GS.visitors.flatMap(v=>Object.keys(v.knownSpots||{})));
+      const s1=swappable.find(s=>{
+        const key=`${curRid}:${s}`;
+        const c=GS.gm.chips[key];
+        return allVisKnown.has(key)||(c&&!c.taken);
+      });
+      const others=swappable.filter(s=>s!==s1);
+      const s2=others.find(s=>!allVisKnown.has(`${curRid}:${s}`))||others[0];
+      if(s1&&s2){
+        const k1=`${curRid}:${s1}`,k2=`${curRid}:${s2}`;
+        const tmp=GS.gm.chips[k1]?{...GS.gm.chips[k1]}:null;
+        if(GS.gm.chips[k2])GS.gm.chips[k1]={...GS.gm.chips[k2]};else delete GS.gm.chips[k1];
+        if(tmp)GS.gm.chips[k2]=tmp;else delete GS.gm.chips[k2];
+        GS.visitors.forEach(v=>{if(v.knownSpots){delete v.knownSpots[k1];delete v.knownSpots[k2];}});
+        updateHKnow(curRid);
+        GS.gm.no4Used[curRid]=true;
+        const i=GS.gm.hSet.findIndex(c=>c.no===4);if(i>=0){const cc=GS.gm.hSet.splice(i,1)[0];GS.gm.hHand.push(cc);}
+        GS.gm.htPublicLog.push('チカラを使った');
+        GS.gm.hHakobiLog.push(`NO.4 モノガウゴク（${getRoomName(curRid)}の「${s1}」と「${s2}」を入替）`);
+        addDebugLog(`⚡ チカラ使用：NO.4 モノガウゴク → ${getRoomName(curRid)}「${s1}」↔「${s2}」`);
+        addLog('チカラを使った','hako');
+      }
+    }
+  }
+
+  // 4. 潜伏先決定
+  const curRoom=getRoomDef(GS.gm.hPos.roomId);
+  if(curRoom&&curRoom.spots.length>0){
+    const no5or6=GS.gm.hSet.some(c=>c.no===5||c.no===6);
+    const allVisKnown2=new Set(GS.visitors.flatMap(v=>Object.keys(v.knownSpots||{})));
+    let hideSpot=null;
+
+    if(!hideSpot&&GS.diff>=3){
+      const unexploredAll=curRoom.spots.filter(s=>!allVisKnown2.has(`${GS.gm.hPos.roomId}:${s}`));
+      if(unexploredAll.length>0)hideSpot=unexploredAll[Math.floor(Math.random()*unexploredAll.length)];
+    }
+    if(!hideSpot&&no5or6){
+      const sameRoomVis=GS.visitors.filter(v=>!v.dead&&!v.hakobi&&v.roomId===GS.gm.hPos.roomId);
+      if(sameRoomVis.length>0)hideSpot=curRoom.spots[Math.floor(Math.random()*curRoom.spots.length)];
+    }
+    if(!hideSpot){
+      const importantSpot=curRoom.spots.find(s=>{
+        const c=GS.gm.chips[`${GS.gm.hPos.roomId}:${s}`];
+        return c&&!c.taken&&(c.type==='nakigai'||c.type==='exit'||c.type==='safe');
+      });
+      if(importantSpot)hideSpot=importantSpot;
+    }
+    if(!hideSpot){
+      const unexplored=curRoom.spots.filter(s=>!allVisKnown2.has(`${GS.gm.hPos.roomId}:${s}`));
+      if(unexplored.length>0)hideSpot=unexplored[Math.floor(Math.random()*unexplored.length)];
+    }
+    if(!hideSpot){
+      hideSpot=curRoom.spots[Math.floor(Math.random()*curRoom.spots.length)];
+    }
+    GS.gm.hPos.spot=hideSpot;
+    updateHKnow(GS.gm.hPos.roomId);
+    addDebugLog(`🕳 潜伏：${getRoomName(GS.gm.hPos.roomId)}「${hideSpot}」`);
+  }
+
+  GS.gm.suzuNext=false;
+  renderGameMap();renderUI();saveGame();
+
+  const htPublicItems=[...(GS.gm.htPublicLog||[])];
+  GS.gm.htPublicLog=[];
+  if(htPublicItems.length>0){
+    openModal('— 箱女の時間 終了 —',`
+      <div class="fs-xs c-muted" style="margin-bottom:.6rem">訪問者全員に公開される情報です</div>
+      ${htPublicItems.map(t=>`<div class="fs-sm" style="margin-bottom:.4rem;color:var(--red3)">・${t}</div>`).join('')}
+      <button class="btn btn-sm mt-sm" onclick="closeModal();endHTime()">確認した</button>`,true);
+  } else {
+    endHTime();
+  }
+}
+
+function drawChikara(){
+  if(!GS.gm.deck||!GS.gm.deck.length)return;
+  const drawn=GS.gm.deck.shift();
+  if(drawn.special){
+    GS.gm.deck.push(drawn);
+    const e1=GS.gm.deck.shift();const e2=GS.gm.deck.shift();
+    if(e1){e1.zetsubo=true;GS.gm.hHand.push(e1);addDebugLog(`🎴 チカラ取得（絶望）：NO.${e1.no} ${e1.name}`);}
+    if(e2){e2.zetsubo=true;GS.gm.hHand.push(e2);addDebugLog(`🎴 チカラ取得（絶望）：NO.${e2.no} ${e2.name}`);}
+    addLog('ゼツボウノジカン！箱女がチカラを2枚即座に入手','hako');
+  } else {
+    const ok=GS.gm.pubNotes.length>=(drawn.nr||0)||drawn.zetsubo;
+    if(ok){GS.gm.hHand.push(drawn);addDebugLog(`🎴 チカラ取得：NO.${drawn.no} ${drawn.name}`);}
+    else{GS.gm.deck.push(drawn);}
+  }
+}
+
+function endHTime(){
+  if(!GS.gameActive)return;
+  const hakobi=GS.gm.hakobitoPlacements.sort((a,b)=>a.order-b.order);
+  if(hakobi.length>0){
+    GS.pendingHakobi=[...hakobi.map(h=>h.playerId)];
+    GS.phase='hakobi_action';
+    addLog('——— 箱人の行動 ———','hako');
+    renderUI();saveGame();return;
+  }
+  finishHTime();
+}
+
+// ============================================================
+// HAKOBI PHASE
+// ============================================================
+function renderHakobiPhase(){
+  const area=document.getElementById('action-area');
+  if(!GS.pendingHakobi||!GS.pendingHakobi.length){finishHTime();return;}
+  const pid=GS.pendingHakobi[0];
+  const p=GS.players[pid];
+  area.innerHTML=`
+    <div class="hakobi-screen">
+      <div class="hakobi-ttl">箱人の行動フェーズ</div>
+      <button class="btn btn-red btn-sm" style="margin-bottom:.8rem" onclick="confirmHakobiPlayer(${pid})">今画面を見ているのは箱人の「${p.name}」ですか？</button>
+      <div id="hakobi-content" style="display:none">
+        <div id="hakobi-hako-info" class="hakobi-info"></div>
+        <div class="card-ttl">移動先を選択</div>
+        <div id="hakobi-move-list" class="spot-list"></div>
+        <div id="hakobi-chip-section" style="display:none">
+          <div class="card-ttl mt">移動先の物陰チップ</div>
+          <div id="hakobi-chip-info" class="hakobi-info" style="margin-bottom:.5rem"></div>
+          <div class="card-ttl">潜伏先を選択</div>
+          <div id="hakobi-hide-list" class="spot-list"></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function confirmHakobiPlayer(pid){
+  const p=GS.players[pid];
+  if(!p){console.error('confirmHakobiPlayer: player not found for pid',pid);return;}
+  const hb=GS.gm.hakobitoPlacements.find(h=>h.playerId===pid);
+  if(!hb){console.error('confirmHakobiPlayer: hakobi placement not found for pid',pid);GS.pendingHakobi.shift();if(GS.pendingHakobi.length>0){renderHakobiPhase();}else{finishHTime();}return;}
+  const hinfo=buildHakoonnaInfoText();
+  document.getElementById('hakobi-content').style.display='block';
+  document.getElementById('hakobi-hako-info').innerHTML=hinfo;
+
+  // 移動先候補：現在地に留まる＋隣接部屋
+  const adj=GS.adj[hb.roomId]||[];
+  document.getElementById('hakobi-move-list').innerHTML=`
+    <div class="spot-item has" onclick="confirmHakobiMoveDialog(${pid},'${hb.roomId}',true)">
+      <span class="spot-name">【現在地】${getRoomName(hb.roomId)}</span>
+      <span class="spot-st">留まる</span>
+    </div>
+    ${adj.map(rid=>`
+    <div class="spot-item has" onclick="confirmHakobiMoveDialog(${pid},'${rid}',false)">
+      <span class="spot-name">${getRoomName(rid)}</span>
+      <span class="spot-st">${getFloorByRoom(rid)}</span>
+    </div>`).join('')}`;
+}
+
+function confirmHakobiMoveDialog(pid,roomId,stayInPlace){
+  const roomName=getRoomName(roomId);
+  const msg=stayInPlace?`「${roomName}」に留まりますか？`:`「${roomName}」に移動しますか？`;
+  openModal('移動確認',`
+    <div class="fs-sm" style="margin-bottom:.8rem">${msg}</div>
+    <div class="row">
+      <button class="btn btn-red btn-sm" onclick="closeModal();executeHakobiMove(${pid},'${roomId}')">はい</button>
+      <button class="btn btn-sm" onclick="closeModal()">いいえ（戻る）</button>
+    </div>`);
+}
+
+function executeHakobiMove(pid,roomId){
+  const room=getRoomDef(roomId);
+  const spots=room?.spots||[];
+  const chipInfo=spots.map(s=>{
+    const key=`${roomId}:${s}`;
+    const chip=GS.gm.chips[key];
+    const chipDesc=chip?(chip.taken?'取得済み':chip.name):'（空）';
+    return`<div class="fs-xs"><span class="c-muted">「${s}」：</span><span class="c-gold">${chipDesc}</span></div>`;
+  }).join('');
+  document.getElementById('hakobi-chip-section').style.display='block';
+  document.getElementById('hakobi-chip-info').innerHTML=chipInfo||'<div class="fs-xs c-muted">物陰なし</div>';
+  document.getElementById('hakobi-hide-list').innerHTML=spots.map(s=>`
+    <div class="spot-item has" onclick="confirmHakobiHide(${pid},'${roomId}','${s}')">
+      <span class="spot-name">${s}</span>
+    </div>`).join('');
+  document.getElementById('hakobi-move-list').innerHTML=`<div class="fs-xs c-muted">「${getRoomName(roomId)}」に移動確定</div>`;
+}
+
+function buildHakoonnaInfoText(){
+  const hp=GS.gm.hPos;
+  const sets=GS.gm.hSet.map(c=>`NO.${c.no} ${c.name}`).join('、')||'なし';
+  const hand=GS.gm.hHand.map(c=>`NO.${c.no} ${c.name}`).join('、')||'なし';
+  const hakobiLog=(GS.gm.hHakobiLog||[]);
+  const chikaraUsed=hakobiLog.length?hakobiLog.map(l=>`<div style="color:var(--red3)">・${l}</div>`).join(''):'<div class="c-muted">なし</div>';
+  return`<div><strong>箱女の現在位置：</strong>${getRoomName(hp.roomId)}の「${hp.spot||'移動中'}」</div>
+<div><strong>セット中のチカラ：</strong>${sets}</div>
+<div><strong>手札：</strong>${hand}</div>
+<div><strong>保持アイテム：</strong>${GS.gm.hItem?GS.gm.hItem.name||GS.gm.hItem.type:'なし'}</div>
+<div><strong>今ターン使用したチカラ：</strong>${chikaraUsed}</div>`;
+}
+
+window._hakobiMoveTo=null;
+
+function confirmHakobiHide(pid,roomId,spot){
+  const hb=GS.gm.hakobitoPlacements.find(h=>h.playerId===pid);
+  if(hb){hb.roomId=roomId;hb.spot=spot;}
+  const p=GS.players[pid];
+  addLog(`箱人（${p.name}）が行動した`,'hako');
+  updateHKnow(roomId);
+  nextHakobi();
+}
+
+function nextHakobi(){
+  GS.pendingHakobi.shift();
+  saveGame();
+  if(GS.pendingHakobi.length>0){renderHakobiPhase();return;}
+  const area=document.getElementById('action-area');
+  if(area)area.innerHTML='';
+  openModal('箱人の行動記録完了',`
+    <div class="fs-sm" style="margin-bottom:.9rem;line-height:1.9">
+      全ての箱人の移動・潜伏先を記録しました。<br>
+      秘匿情報は非表示になっています。端末をテーブル中央に戻してください。
+    </div>
+    <button class="btn btn-primary btn-sm btn-full" onclick="closeModal();finishHTime()">端末を中央に戻した（訪問者の時間へ）</button>`,true);
+}
+
+// ============================================================
+// NEXT TURN
+// ============================================================
+function nextTurn(){
+  if(!GS.gameActive)return;
+  GS.gm.no6Forced=false;
+  GS.gm.actedThisTurn=false;
+  GS.gm.tokenStackedThisTurn=false;
+  let found=false;
+  for(let i=1;i<=GS.visitors.length;i++){
+    const ni=(GS.curP+i)%GS.visitors.length;
+    const v=GS.visitors[ni];
+    if(!v.dead&&!v.hakobi){GS.curP=ni;found=true;break;}
+  }
+  if(!found){triggerVictory('hakoonna','all_dead');return;}
+  GS.gm.hPos.revealed=false;
+  renderGameMap();renderUI();saveGame();
+  _showTokenDialog();
+}
+
+function _showTokenDialog(){
+  if(!GS.gameActive)return;
+  const v=GS.visitors[GS.curP];
+  if(!v||v.dead||v.hakobi){
+    GS.gm.tokenStackedThisTurn=true;
+    checkInterrupts();renderGameMap();renderUI();saveGame();return;
+  }
+  const p=GS.players[GS.curP];
+  const needTwo=v.cursed;
+  const hasSuzu=v.items.includes('suzu')&&!v.suzuReady;
+  const tokenNote=needTwo
+    ?`<div class="fs-xs c-red" style="margin-bottom:.5rem">⚠ メリーさんの呪い：通常でもトークンを<strong>2枚</strong>積む必要があります</div>`
+    :'';
+  const passDisabled=GS.gm.no10Active?' disabled style="opacity:.4;pointer-events:none"':'';
+  const normalLabel=needTwo?'積めた（呪い中：2枚）':'積めた（1枚）';
+  const suzuCountLabel=needTwo?'呪い＋鈴：計3枚':'2枚';
+  const suzuBtn=hasSuzu
+    ?`<button class="btn btn-sm btn-gold" onclick="closeModal();_onTokenSuccess(true)">🔔 深菱神社の鈴を使って積めた（${suzuCountLabel}）</button>`
+    :'';
+  openModal(`${p.name}のターン開始`,`
+    <div class="fs-sm" style="margin-bottom:.35rem">物音トークンを積んでください。</div>
+    <div class="fs-xs c-muted" style="margin-bottom:.6rem">現在の累積トークン：${GS.gm.tokenCount} / 5枚</div>
+    ${tokenNote}
+    <div class="col" style="gap:.5rem">
+      <button class="btn btn-sm btn-green" onclick="closeModal();_onTokenSuccess(false)">${normalLabel}</button>
+      ${suzuBtn}
+      <button class="btn btn-sm btn-red" onclick="closeModal();_onTokenFail()">積めなかった（崩れた）</button>
+      <button class="btn btn-sm"${passDisabled} onclick="closeModal();_onTokenPass()">行動をパスする</button>
+    </div>`,true);
+}
+
+function _onTokenSuccess(useSuzu=false){
+  const v=GS.visitors[GS.curP];
+  const p=GS.players[GS.curP];
+  const added=(useSuzu&&v?.cursed)?3:(useSuzu||v?.cursed)?2:1;
+  GS.gm.tokenCount+=added;
+  GS.gm.tokenStackedThisTurn=true;
+
+  if(useSuzu&&v){
+    const suzuDef=VISITOR_ITEMS.find(i=>i.id==='suzu');
+    const stolen=suzuDef?checkNo7Interrupt({...suzuDef,id:'suzu'},true):false;
+    if(!stolen){
+      v.suzuReady=true;
+      addLog(`${p.name}が深菱神社の鈴を使用！次の箱女の時間に危険度B・Cのチカラのセットを封印`,'imp');
+    }
+  }
+  if(GS.gm.tokenCount>=5){
+    GS.gm._pendingHTime=true;
+    addLog('物音トークンが5枚以上に達した！このターン終了後に箱女の時間が始まる','imp');
+  }
+  checkInterrupts();
+  renderGameMap();renderUI();saveGame();
+}
+
+function _onTokenFail(){
+  GS.gm.tokenCount=0;
+  GS.gm._pendingHTime=false;
+  GS.gm.tokenStackedThisTurn=true;
+  saveGame();
+  const holder=GS.visitors.find(v=>v.chips.some(c=>c.type==='shoukaki')&&!v.dead&&!v.hakobi);
+  if(holder)actCrash();
+  else crashCore();
+}
+
+function _onTokenPass(){
+  const p=GS.players[GS.curP];
+  addLog(`${p.name}はターンをパスした`,'');
+  nextTurn();
+}
+
+function finishHTime(){
+  if(!GS.gameActive)return;
+  GS.phase='visitor';
+  GS.gm.hPos.revealed=false;
+  addLog('——— 訪問者の時間 ———','');
+  if(!SE.isDenwaActive()){
+    BGM.switchTo('visitor', 500, 1000);
+    SE.stopAmb();
+    SE.startAmb('vis');
+  }
+  nextTurn();
+}
+
+// ============================================================
+// KILL
+// ============================================================
+function killVisitor(idx,reason,deathType='peek',skipDialog=false){
+  const v=GS.visitors[idx];const p=GS.players[v.playerId];
+  const flavor=getDeathFlavor(deathType,p.name,getRoomName(v.roomId));
+  addLog(flavor,'danger');
+  const droppedChips=[...(v.chips||[])];
+  if(droppedChips.length){
+    const pid=v.playerId;
+    if(!GS.gm.hKnowItems[pid])GS.gm.hKnowItems[pid]=[];
+    droppedChips.forEach(c=>{
+      if(!GS.gm.hKnowItems[pid].includes(c.type))GS.gm.hKnowItems[pid].push(c.type);
+    });
+  }
+  v.items=[];v.chips=[];v.dead=true;v.hakobi=true;
+  v.hakobiOrder=GS.gm.hakobitoPlacements.length;
+  const hp=GS.gm.hPos;
+  if(!hp.spot){
+    const curRoom=getRoomDef(hp.roomId);
+    if(curRoom&&curRoom.spots.length>0) hp.spot=curRoom.spots[0];
+  }
+  GS.gm.hakobitoPlacements.push({roomId:hp.roomId,spot:hp.spot,playerId:v.playerId,order:v.hakobiOrder});
+  addLog(`${p.name}は箱人となった… 彼女のオトモダチに…`,'hako');
+  saveGame();
+  if(!skipDialog){
+    const aliveAfter=GS.visitors.filter(v2=>!v2.dead&&!v2.hakobi);
+    if(aliveAfter.length>0&&droppedChips.length>0){
+      GS.gm.pendingDroppedChips={chips:droppedChips,name:p.name};
+      openModal('── 死亡 ──',`
+        <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem">${flavor}</div>
+        <div class="fs-sm" style="margin-bottom:.8rem">${p.name}は箱人となった…</div>
+        <button class="btn btn-sm" onclick="showDroppedChipsDialog()">続ける</button>`,true);
+    } else {
+      openModal('── 死亡 ──',`
+        <div class="fs-sm" style="font-style:italic;color:var(--red3);margin-bottom:.8rem">${flavor}</div>
+        <div class="fs-sm" style="margin-bottom:.8rem">${p.name}は箱人となった…</div>
+        <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();checkWin();nextTurn();">続ける</button>`,true);
+    }
+  }
+}
+
+function showDroppedChipsDialog(){
+  const pending=GS.gm.pendingDroppedChips;
+  if(!pending){closeModal();renderGameMap();renderUI();checkWin();nextTurn();return;}
+  const {chips,name}=pending;
+  GS.gm.pendingDroppedChips=null;
+  saveGame();
+  const chipLines=chips.map(c=>{
+    if(c.desc)return `<div class="fs-sm" style="margin-bottom:.3rem">・${c.name}：<span class="c-muted fs-xs">${c.desc}</span></div>`;
+    return `<div class="fs-sm" style="margin-bottom:.3rem">・${c.name}</div>`;
+  }).join('');
+  openModal('── アイテムが散らばった ──',`
+    <div class="fs-sm" style="color:var(--text3);margin-bottom:.7rem">${name}が持っていたアイテムが辺りに散らばった…</div>
+    ${chipLines}
+    <div class="fs-xs c-muted" style="margin-top:.6rem;margin-bottom:.8rem">（残った訪問者全員が確認できます）</div>
+    <button class="btn btn-sm" onclick="closeModal();renderGameMap();renderUI();checkWin();nextTurn();">確認した</button>`,true);
+}
+
+// ============================================================
+// WIN
+// ============================================================
+function checkWin(){
+  const alive=GS.visitors.filter(v=>!v.dead&&!v.hakobi);
+  if(!alive.length){triggerVictory('hakoonna','all_dead');return;}
+  const hi=GS.gm.hItem;
+  const hiIsWeakCombat=hi&&hi.type==='combat'&&hi.isWeakness;
+  const hiIsMerry=hi&&hi.type==='merry';
+  const hiIsKagi=hi&&hi.type==='kagi';
+  const hasCombat=Object.values(GS.gm.chips).some(c=>c.type==='combat'&&c.isWeakness&&!c.taken)||alive.some(v=>v.chips.some(c=>c.type==='combat'&&c.isWeakness))||hiIsWeakCombat;
+  const hasMerry=Object.values(GS.gm.chips).some(c=>c.type==='merry'&&!c.taken)||alive.some(v=>v.chips.some(c=>c.type==='merry'))||hiIsMerry;
+  const hasKagi=!GS.gm.chips['study:書斎机の足元']?.taken||alive.some(v=>v.chips.some(c=>c.type==='kagi'))||hiIsKagi;
+  if(!hasCombat&&!hasMerry&&!hasKagi)triggerVictory('hakoonna','all_paths_closed');
+}
+
+function triggerVictory(w,r){
+  GS.gameActive=false;
+  clearSavedGame();
+  const msgs={visitors:{escape:'訪問者たちは館からの脱出に成功した。',combat:'訪問者たちは箱女の弱点を突き止め、討伐した。',supply:'訪問者たちはメリーさん人形を亡骸に届け、箱女を供養した。'},hakoonna:{all_dead:'全ての訪問者が箱人となった。\n館に静寂が戻る…',all_paths_closed:'全ての脱出ルートが閉ざされた。\n訪問者たちは絶望した…'}};
+  document.getElementById('vic-ttl').className=`vic-ttl vic-${w}`;
+  document.getElementById('vic-ttl').textContent=w==='visitors'?'訪問者の勝利':'箱女の勝利';
+  document.getElementById('vic-msg').textContent=msgs[w][r]||'ゲーム終了';
+  showS('s-victory');
+}
+
+// ============================================================
+// ROOM DETAIL
+// ============================================================
+function showRoom(roomId1,roomId2){
+  const room=getRoomDef(roomId1);
+  const spots=room?.spots||[];
+  openModal(`「${getRoomName(roomId1)}」`,`
+    <div class="fs-xs c-muted" style="margin-bottom:.6rem">${getFloorByRoom(roomId1)}</div>
+    <div class="spot-list">
+      ${spots.map(s=>`<div class="spot-item"><span class="spot-name">${s}</span></div>`).join('')}
+    </div>
+    ${roomId2?`<div class="card-ttl mt">「${getRoomName(roomId2)}」の物陰</div>
+    <div class="spot-list">${(getRoomDef(roomId2)?.spots||[]).map(s=>`<div class="spot-item"><span class="spot-name">${s}</span></div>`).join('')}</div>`:''}
+  `);
+}
+
+// ============================================================
+// PRIVATE VIEW
+// ============================================================
+function showPrivate(){
+  const v=GS.visitors[GS.curP];const p=GS.players[GS.curP];
+  const defs=v.items.map(id=>VISITOR_ITEMS.find(i=>i.id===id)).filter(Boolean);
+  openModal(`【${p.name}専用】所持品`,`
+    <div class="card-ttl">初期アイテム</div>
+    ${defs.length?defs.map(d=>`<div class="spot-item has"><span class="spot-name">${d.name}</span><span class="spot-st fs-xs" style="max-width:160px;text-align:right">${d.desc}</span></div>`).join(''):'<div class="fs-xs c-muted">なし</div>'}
+    ${v.choushinki_used?'<div class="fs-xs c-muted">聴診器：使用済み</div>':''}
+    <div class="fs-xs ${GS.gm.hItem&&GS.gm.hItem._ownedBy===v.playerId?'c-red':'c-muted'}">奪われたアイテム：${GS.gm.hItem&&GS.gm.hItem._ownedBy===v.playerId?'有':'無'}</div>
+    <div class="card-ttl mt">取得したチップ</div>
+    ${v.chips.length?v.chips.map(c=>`<div class="spot-item has"><span class="spot-name">${c.name}</span>${c.type==='info'&&c.desc?`<span class="spot-st fs-xs" style="max-width:160px;text-align:right">${c.desc}</span>`:''}</div>`).join(''):'<div class="fs-xs c-muted">なし</div>'}
+    ${v.cursed?'<div class="c-danger fs-sm mt">⚠ メリーさんの呪い：物音トークンを2個積む必要があります（解除不可）</div>':''}
+  `);
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+let _modalCloseTimer=null;
+let _modalLocked=false;
+function openModal(title,content,lockClose=false){
+  if(_modalCloseTimer){clearTimeout(_modalCloseTimer);_modalCloseTimer=null;}
+  _modalLocked=!!lockClose;
+  const box=document.getElementById('modal-box');box.className='modal';
+  const closeBtn=box.querySelector('.modal-close');
+  if(closeBtn)closeBtn.style.display=_modalLocked?'none':'block';
+  document.getElementById('modal-ttl').textContent=title;
+  document.getElementById('modal-body').innerHTML=content;
+  const ov=document.getElementById('modal-ov');
+  ov.classList.add('active');
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      ov.classList.add('visible');
+      box.style.transform='translateY(0)';
+    });
+  });
+}
+
+function closeModal(){
+  _modalLocked=false;
+  const ov=document.getElementById('modal-ov');
+  const box=document.getElementById('modal-box');
+  ov.classList.remove('visible');
+  box.style.transform='translateY(6px)';
+  _modalCloseTimer=setTimeout(()=>{
+    _modalCloseTimer=null;
+    ov.classList.remove('active');
+    box.style.transform='';
+  },180);
+}
+function closeModalOut(e){if(!_modalLocked&&e.target===document.getElementById('modal-ov'))closeModal();}
+
+// ============================================================
+// INIT
+// ============================================================
+setPC(2);setDiff(1);updateResumeUI();
+</script>
 </body>
 </html>
