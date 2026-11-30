@@ -39,6 +39,7 @@ const defaultDesign = () => ({ ttl:{x:50, y:46, s:1, d:'v'}, au:{x:16, y:84, s:1
 let S=null,me=null,code=null,base=location.origin+location.pathname,err='';
 let sel={t:null, b:null, cov:'cover_darkblue.jpg', color:'black', font:'serif', design: defaultDesign()};
 let savedCovScroll = 0;
+let showBooks = false, booksList = null, booksLoading = false, booksErr = '', bookPreview = null;
 
 const $=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -76,13 +77,27 @@ async function poll(){
 }
 (async function loop(){try{await poll()}catch(e){}setTimeout(loop,S&&S.remote?2000:3000)})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
-addEventListener('resize',()=>{if(S)render()});
+addEventListener('resize',()=>{if(S||showBooks)render()});
 
 function start(){
   const n=document.getElementById('name').value,c=document.getElementById('code').value.trim();
   c?act('join',{name:n,code:c}):act('create',{name:n});
 }
 function pick(k,i){sel[k]=i;render()}
+
+async function openBooks(){
+  showBooks=true;bookPreview=null;booksLoading=true;booksErr='';render();
+  try{
+    const r=await call('books');
+    if(r.err)booksErr=r.err;
+    else booksList=r.books||[];
+  }catch(e){booksErr='読み込みに失敗しました。もう一度お試しください'}
+  booksLoading=false;render();
+}
+function closeBooks(){showBooks=false;bookPreview=null;render()}
+function openBookPreview(i){bookPreview=i;render()}
+function closeBookPreview(){bookPreview=null;render()}
+
 let modalFn=null;
 function ask(msg,okLabel,fn,noLabel){
   modalFn=fn;
@@ -130,8 +145,8 @@ async function sendChat(){
 }
 function renderChat(){
   const el=document.getElementById('chat');
-  document.body.classList.toggle('online',online());
-  if(!online()){el.innerHTML='';return}
+  document.body.classList.toggle('online',online()&&!showBooks);
+  if(!online()||showBooks){el.innerHTML='';return}
   if(!document.getElementById('cmsg')){
     el.innerHTML=`<div class="ctop"><input id="cmsg" maxlength="60" placeholder="チャット（60文字まで）" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter'&&!event.isComposing)sendChat()"><button class="red" id="cbtnsend" onclick="sendChat()">送信</button><button class="ghost" id="clogbtn" onclick="toggleLog()"></button></div><div id="clog"></div>`;
   }
@@ -238,7 +253,42 @@ const tsp=(t,b,by,cls,click,covInfo)=>{
   return `<${tag} class="tsp ${cls||''}" ${at}><span class="tt" style="font-family:${ff}; ${fw}">${esc(t)}<i class="gp"></i>${esc(b)}</span><span class="by" style="font-family:${ff}; ${fw}">${esc(by||'')}</span></${tag}>`;
 };
 
+function renderBooks(){
+  document.body.style.padding = '';
+  $.style.padding = '12px';
+  $.style.maxWidth = '640px';
+  let h = `<div class="bar"><span>これまでの出版本</span><button class="ghost" style="padding:6px 14px;font-size:14px" onclick="closeBooks()">戻る</button></div>`;
+  if (booksLoading) {
+    h += `<div class="msg">出版本を読み込んでいます...</div>`;
+  } else if (booksErr) {
+    h += `<div class="msg">${esc(booksErr)}</div><button class="ghost wide" onclick="openBooks()">もう一度読み込む</button>`;
+  } else if (!booksList || !booksList.length) {
+    h += `<div class="msg">まだ出版された本はありません。ゲームを最後まで遊ぶと、優勝した本がここに並びます。</div>`;
+  } else {
+    h += `<p class="hint">本をタップすると、発表画面のように大きく見られます（全${booksList.length}冊）</p>`;
+    h += `<div class="books-grid">` + booksList.map((x, i) => `
+      <div class="book-card" onclick="openBookPreview(${i})">
+        ${bk(x.t, x.b, 128, x.author, x.cov)}
+        <div class="book-meta">${esc(x.date)}<span class="b-votes">${x.votes}票</span></div>
+      </div>`).join('') + `</div>`;
+  }
+  if (bookPreview !== null && booksList && booksList[bookPreview]) {
+    const x = booksList[bookPreview];
+    const w = Math.floor(Math.min(innerWidth - 32, (innerHeight - 165) / 1.45));
+    h += `<div class="stage" onclick="closeBookPreview()">
+      <div class="stagebody">${bk(x.t, x.b, w, x.author, x.cov)}</div>
+      <div class="stagebar" onclick="event.stopPropagation()">
+        <div class="book-stage-meta">${esc(x.date)} ／ 作者：${esc(x.author)} ／ ${x.votes}票</div>
+        <div class="row2"><button class="red" onclick="closeBookPreview()">閉じる</button></div>
+      </div>
+    </div>`;
+  }
+  $.innerHTML = h;
+  renderChat();
+}
+
 function render(){
+  if (showBooks) { renderBooks(); return; }
   if(!S){
     $.innerHTML=`
     <div class="hero-container">
@@ -247,6 +297,7 @@ function render(){
           <input id="name" placeholder="名前（10文字まで）" maxlength="10" autocomplete="off">
           <input id="code" placeholder="部屋コード（参加時）" inputmode="numeric" value="${esc(ROOM)}">
           <button class="red wide" onclick="start()">${ROOM?'参加する':'部屋を作る／参加する'}</button>
+          <button class="ghost wide" style="margin-top:12px;font-size:16px;padding:12px" onclick="openBooks()">これまでの出版本を見る</button>
           ${err?`<div class="msg">${esc(err)}</div>`:''}
         </div>
       </div>
@@ -276,6 +327,7 @@ function render(){
     h+=host?`<h2>遊び方</h2><div class="row2"><button class="${S.remote?'ghost':'red'}" onclick="act('setmode',{remote:0})">対面</button><button class="${S.remote?'red':'ghost'}" onclick="act('setmode',{remote:1})">オンライン</button></div><p class="hint">対面：発表者のスマホ画面を、みんなに直接見せる<br>オンライン：発表のタイトルが全員の画面に表示され、チャットも使えます</p>`:`<p class="hint">遊び方：${S.remote?'オンライン（発表のタイトルが全員の画面に表示され、チャットも使えます）':'対面（発表者のスマホ画面を直接見せます）'}</p>`;
     if(host)h+=`<h2>会議の回数</h2><div class="nums">`+[1,2,3,4,5,6,7,8].map(n=>`<button class="${n===S.rounds?'red':'ghost'}" onclick="act('setrounds',{n:${n}})">${n}</button>`).join('')+`</div><button class="red wide" onclick="act('start')">ゲーム開始</button>`;
     else h+=`<p>会議は全${S.rounds}回です。ホストが開始するのを待っています</p>`;
+    h+=`<button class="ghost wide" style="margin-top:12px;font-size:16px" onclick="openBooks()">これまでの出版本を見る</button>`;
 
   }else if(ph==='write'){
     if(S.mine){
@@ -370,6 +422,7 @@ function render(){
     h+=`<div class="wins">`+win.map(i=>{const x=S.hist[i];return `<div>${bk(x.t,x.b,w,nm(x.id),x.cov)}<div class="vt">${S.votes[i]}票</div></div>`}).join('')+`</div>`;
     h+=`<h2>投票結果</h2><div class="shelf">`+idx.map(i=>{const x=S.hist[i];return tsp(x.t,x.b,`第${x.r}号・${nm(x.id)}・${S.votes[i]}票`,S.votes[i]===mx?'win':'',undefined,x.cov)}).join('')+`</div>`;
     h+=host?`<button class="red wide" onclick="act('again')">もう一度遊ぶ</button>`:`<p>ホストが「もう一度遊ぶ」を選べます</p>`;
+    h+=`<button class="ghost wide" style="margin-top:12px;font-size:16px" onclick="openBooks()">これまでの出版本を見る</button>`;
   }
   if(!S.cur)h+=`<button class="ghost wide" style="margin-top:28px;font-size:16px" onclick="resetGame()">部屋を終了して最初からやり直す</button>`;
   $.innerHTML=h;
